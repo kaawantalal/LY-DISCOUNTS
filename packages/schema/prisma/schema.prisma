@@ -1,0 +1,281 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+model User {
+  id          String   @id @default(cuid())
+  phoneE164   String   @unique @map("phone_e164")
+  email       String?
+  locale      String   @default("ar")
+  role        UserRole @default(USER)
+  deviceHash  String   @map("device_hash")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  merchantUsers MerchantUser[]
+  redemptions   Redemption[]
+  favorites     Favorite[]
+  follows       Follow[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+model Merchant {
+  id        String          @id @default(cuid())
+  name      String
+  slug      String          @unique
+  logoUrl   String?         @map("logo_url")
+  status    MerchantStatus  @default(PENDING)
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  // Relations
+  merchantUsers MerchantUser[]
+  stores        Store[]
+  offers        Offer[]
+  follows       Follow[]
+
+  @@map("merchants")
+}
+
+model MerchantUser {
+  id         String             @id @default(cuid())
+  merchantId String             @map("merchant_id")
+  userId     String             @map("user_id")
+  role       MerchantUserRole   @default(STAFF)
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  // Relations
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantId, userId])
+  @@map("merchant_users")
+}
+
+model Store {
+  id         String                           @id @default(cuid())
+  merchantId String                           @map("merchant_id")
+  name       String
+  phone      String?
+  address    String
+  city       String
+  geom       Unsupported("geography(Point,4326)")
+  timezone   String                           @default("Africa/Tripoli") @map("tz")
+  amenities  Json?                            @db.JsonB
+  createdAt  DateTime                         @default(now()) @map("created_at")
+  updatedAt  DateTime                         @updatedAt @map("updated_at")
+
+  // Relations
+  merchant    Merchant     @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  storeHours  StoreHour[]
+  offers      Offer[]
+  redemptions Redemption[]
+
+  @@map("stores")
+}
+
+model StoreHour {
+  id          String @id @default(cuid())
+  storeId     String @map("store_id")
+  day         Int    // 0-6 (Sunday-Saturday)
+  openMinute  Int    @map("open_minute")  // Minutes from midnight
+  closeMinute Int    @map("close_minute") // Minutes from midnight
+
+  // Relations
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, day])
+  @@map("store_hours")
+}
+
+model Category {
+  id     String @id @default(cuid())
+  nameEn String @map("name_en")
+  nameAr String @map("name_ar")
+  slug   String @unique
+
+  // Relations
+  offerCategories OfferCategory[]
+  follows         Follow[]
+
+  @@map("categories")
+}
+
+model Offer {
+  id          String                               @id @default(cuid())
+  merchantId  String                               @map("merchant_id")
+  storeId     String?                              @map("store_id")
+  title       String
+  titleAr     String                               @map("title_ar")
+  description String?                              @map("desc")
+  descAr      String?                              @map("desc_ar")
+  type        OfferType
+  values      Json                                 @db.JsonB
+  startsAt    DateTime                             @map("starts_at")
+  endsAt      DateTime                             @map("ends_at")
+  active      Boolean                              @default(true)
+  imageUrls   String[]                             @map("image_urls")
+  terms       String?
+  termsAr     String?                              @map("terms_ar")
+  geoFence    Unsupported("geography(Polygon,4326)")? @map("geo_fence")
+  createdAt   DateTime                             @default(now()) @map("created_at")
+  updatedAt   DateTime                             @updatedAt @map("updated_at")
+
+  // Relations
+  merchant        Merchant        @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  store           Store?          @relation(fields: [storeId], references: [id])
+  offerCategories OfferCategory[]
+  redemptions     Redemption[]
+  favorites       Favorite[]
+
+  @@map("offers")
+}
+
+model OfferCategory {
+  id         String @id @default(cuid())
+  offerId    String @map("offer_id")
+  categoryId String @map("category_id")
+
+  // Relations
+  offer    Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([offerId, categoryId])
+  @@map("offer_categories")
+}
+
+model Redemption {
+  id           String            @id @default(cuid())
+  offerId      String            @map("offer_id")
+  userId       String            @map("user_id")
+  storeId      String?           @map("store_id")
+  code         String            @unique
+  status       RedemptionStatus  @default(ISSUED)
+  ttlExpiresAt DateTime          @map("ttl_expires_at")
+  issuedAt     DateTime          @default(now()) @map("issued_at")
+  usedAt       DateTime?         @map("used_at")
+  deviceHash   String            @map("device_hash")
+
+  // Relations
+  offer Offer  @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store Store? @relation(fields: [storeId], references: [id])
+
+  @@map("redemptions")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  offerId   String   @map("offer_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offer Offer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, offerId])
+  @@map("favorites")
+}
+
+model Follow {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  merchantId String?  @map("merchant_id")
+  categoryId String?  @map("category_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  merchant Merchant? @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, merchantId])
+  @@unique([userId, categoryId])
+  @@map("follows")
+}
+
+model IngestionJob {
+  id         String           @id @default(cuid())
+  source     Json             @db.JsonB // {type: 'csv'|'sheet'|'api'|'webhook', ...}
+  status     IngestionStatus  @default(PENDING)
+  meta       Json?            @db.JsonB
+  startedAt  DateTime?        @map("started_at")
+  finishedAt DateTime?        @map("finished_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  @@map("ingestion_jobs")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?  @map("actor_user_id")
+  action    String
+  entity    String
+  entityId  String   @map("entity_id")
+  before    Json?    @db.JsonB
+  after     Json?    @db.JsonB
+  createdAt DateTime @default(now()) @map("at")
+
+  // Relations
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@map("audit_logs")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  MERCHANT
+  USER
+}
+
+enum MerchantStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED
+}
+
+enum MerchantUserRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+enum OfferType {
+  PCT        // Percentage discount
+  FIXED      // Fixed amount discount
+  BOGO       // Buy one get one
+  BUNDLE     // Bundle offers
+  FLASH      // Flash sale
+  QTY        // Quantity-based
+  STUDENT    // Student discount
+  FIRST_TIME // First-time customer
+  HAPPY_HOUR // Time-based discount
+}
+
+enum RedemptionStatus {
+  ISSUED
+  USED
+  REVOKED
+}
+
+enum IngestionStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+}
