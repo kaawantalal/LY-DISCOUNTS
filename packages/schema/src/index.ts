@@ -1,6 +1,6 @@
 // Re-export Prisma client and types
-export * from '@prisma/client';
 export { PrismaClient } from '@prisma/client';
+export type * from '@prisma/client';
 
 // Re-export validation schemas and types
 export * from './validation';
