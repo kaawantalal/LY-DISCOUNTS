@@ -2,3 +2,12 @@
 > @ly-discounts/schema@1.0.0 build C:\Users\HP\OneDrive - South Mediterranean University\Desktop\ly discounts\packages\schema
 > tsc
 
+src/client.ts(10,10): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/client.ts(23,23): error TS2304: Cannot find name 'global'.
+src/client.ts(25,5): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/client.ts(26,3): error TS2304: Cannot find name 'global'.
+src/seed.ts(1,24): error TS2305: Module '"@prisma/client"' has no exported member '$Enums'.
+src/seed.ts(279,5): error TS2591: Cannot find name 'require'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/seed.ts(279,22): error TS2591: Cannot find name 'module'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/seed.ts(283,7): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+ ELIFECYCLE  Command failed with exit code 2.

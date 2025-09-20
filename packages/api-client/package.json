@@ -1,0 +1,21 @@
+{
+  "name": "@ly-discounts/api-client",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API client for LY Discounts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "axios": "^1.5.0",
+    "@ly-discounts/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.2.2"
+  }
+}

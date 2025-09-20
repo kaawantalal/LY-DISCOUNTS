@@ -1,0 +1,29 @@
+version: "3.9"
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: ly_discounts_db
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: ly
+      POSTGRES_PASSWORD: ly
+      POSTGRES_DB: ly_discounts
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U ly -d ly_discounts"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    container_name: ly_discounts_redis
+    ports: ["6379:6379"]
+    command: ["redis-server","--appendonly","yes"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  db_data:

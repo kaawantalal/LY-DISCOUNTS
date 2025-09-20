@@ -1,0 +1,11 @@
+
+> @ly-discounts/shared@1.0.0 build C:\Users\HP\OneDrive - South Mediterranean University\Desktop\ly discounts\packages\shared
+> tsc
+
+src/date.ts(49,10): error TS18048: 'hours' is possibly 'undefined'.
+src/date.ts(49,23): error TS18048: 'minutes' is possibly 'undefined'.
+src/geo.ts(105,7): error TS2322: Type '{ readonly name: "طرابلس"; readonly nameEn: "Tripoli"; readonly lat: 32.8872; readonly lng: 13.1913; } | { readonly name: "بنغازي"; readonly nameEn: "Benghazi"; readonly lat: 32.1165; readonly lng: 20.0686; } | ... 7 more ... | { ...; }' is not assignable to type '{ readonly name: "طرابلس"; readonly nameEn: "Tripoli"; readonly lat: 32.8872; readonly lng: 13.1913; }'.
+  Type '{ readonly name: "بنغازي"; readonly nameEn: "Benghazi"; readonly lat: 32.1165; readonly lng: 20.0686; }' is not assignable to type '{ readonly name: "طرابلس"; readonly nameEn: "Tripoli"; readonly lat: 32.8872; readonly lng: 13.1913; }'.
+    Types of property 'name' are incompatible.
+      Type '"بنغازي"' is not assignable to type '"طرابلس"'.
+ ELIFECYCLE  Command failed with exit code 2.

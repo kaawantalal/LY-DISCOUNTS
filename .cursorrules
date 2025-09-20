@@ -1,0 +1,7 @@
+- Use TypeScript + hooks.
+- State per docs/state/AppState.md (Zustand or Redux).
+- API client from openapi.json (no raw fetch).
+- Lottie assets in apps/mobile/src/assets/lottie/.
+- Implement empty/offline/error states on every data screen.
+- RTL required.
+Prohibit: inline styles.
