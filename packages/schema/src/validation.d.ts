@@ -67,9 +67,9 @@ export declare const CreateStoreSchema: z.ZodObject<{
     name: string;
     merchantId: string;
     address: string;
-    city: string;
     latitude: number;
     longitude: number;
+    city: string;
     timezone: string;
     phone?: string | undefined;
     amenities?: Record<string, unknown> | undefined;
@@ -77,9 +77,9 @@ export declare const CreateStoreSchema: z.ZodObject<{
     name: string;
     merchantId: string;
     address: string;
-    city: string;
     latitude: number;
     longitude: number;
+    city: string;
     phone?: string | undefined;
     timezone?: string | undefined;
     amenities?: Record<string, unknown> | undefined;
@@ -96,20 +96,20 @@ export declare const UpdateStoreSchema: z.ZodObject<Omit<{
     amenities: z.ZodOptional<z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
 }, "merchantId">, "strip", z.ZodTypeAny, {
     name?: string | undefined;
-    phone?: string | undefined;
     address?: string | undefined;
-    city?: string | undefined;
     latitude?: number | undefined;
     longitude?: number | undefined;
+    phone?: string | undefined;
+    city?: string | undefined;
     timezone?: string | undefined;
     amenities?: Record<string, unknown> | undefined;
 }, {
     name?: string | undefined;
-    phone?: string | undefined;
     address?: string | undefined;
-    city?: string | undefined;
     latitude?: number | undefined;
     longitude?: number | undefined;
+    phone?: string | undefined;
+    city?: string | undefined;
     timezone?: string | undefined;
     amenities?: Record<string, unknown> | undefined;
 }>;
@@ -173,33 +173,33 @@ export declare const CreateOfferSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     type: "PCT" | "FIXED" | "BOGO" | "BUNDLE" | "FLASH" | "QTY" | "STUDENT" | "FIRST_TIME" | "HAPPY_HOUR";
     values: Record<string, unknown>;
-    merchantId: string;
     title: string;
+    merchantId: string;
     titleAr: string;
     startsAt: Date;
     endsAt: Date;
     imageUrls: string[];
     categoryIds: string[];
-    storeId?: string | undefined;
     description?: string | undefined;
-    descAr?: string | undefined;
     terms?: string | undefined;
+    storeId?: string | undefined;
+    descAr?: string | undefined;
     termsAr?: string | undefined;
     geoFence?: [number, number][] | undefined;
 }, {
     type: "PCT" | "FIXED" | "BOGO" | "BUNDLE" | "FLASH" | "QTY" | "STUDENT" | "FIRST_TIME" | "HAPPY_HOUR";
     values: Record<string, unknown>;
-    merchantId: string;
     title: string;
+    merchantId: string;
     titleAr: string;
     startsAt: Date;
     endsAt: Date;
     imageUrls: string[];
     categoryIds: string[];
-    storeId?: string | undefined;
     description?: string | undefined;
-    descAr?: string | undefined;
     terms?: string | undefined;
+    storeId?: string | undefined;
+    descAr?: string | undefined;
     termsAr?: string | undefined;
     geoFence?: [number, number][] | undefined;
 }>;
@@ -222,30 +222,30 @@ export declare const UpdateOfferSchema: z.ZodObject<Omit<{
 }, "merchantId">, "strip", z.ZodTypeAny, {
     type?: "PCT" | "FIXED" | "BOGO" | "BUNDLE" | "FLASH" | "QTY" | "STUDENT" | "FIRST_TIME" | "HAPPY_HOUR" | undefined;
     values?: Record<string, unknown> | undefined;
-    storeId?: string | undefined;
     title?: string | undefined;
-    titleAr?: string | undefined;
     description?: string | undefined;
+    terms?: string | undefined;
+    storeId?: string | undefined;
+    titleAr?: string | undefined;
     descAr?: string | undefined;
     startsAt?: Date | undefined;
     endsAt?: Date | undefined;
     imageUrls?: string[] | undefined;
-    terms?: string | undefined;
     termsAr?: string | undefined;
     categoryIds?: string[] | undefined;
     geoFence?: [number, number][] | undefined;
 }, {
     type?: "PCT" | "FIXED" | "BOGO" | "BUNDLE" | "FLASH" | "QTY" | "STUDENT" | "FIRST_TIME" | "HAPPY_HOUR" | undefined;
     values?: Record<string, unknown> | undefined;
-    storeId?: string | undefined;
     title?: string | undefined;
-    titleAr?: string | undefined;
     description?: string | undefined;
+    terms?: string | undefined;
+    storeId?: string | undefined;
+    titleAr?: string | undefined;
     descAr?: string | undefined;
     startsAt?: Date | undefined;
     endsAt?: Date | undefined;
     imageUrls?: string[] | undefined;
-    terms?: string | undefined;
     termsAr?: string | undefined;
     categoryIds?: string[] | undefined;
     geoFence?: [number, number][] | undefined;
@@ -265,7 +265,7 @@ export declare const SearchOffersSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     page: number;
     limit: number;
-    sort: "best" | "newest" | "ending" | "distance";
+    sort: "distance" | "best" | "newest" | "ending";
     radius: number;
     openNow: boolean;
     flash: boolean;
@@ -279,11 +279,11 @@ export declare const SearchOffersSchema: z.ZodObject<{
     page?: number | undefined;
     limit?: number | undefined;
     merchant?: string | undefined;
-    sort?: "best" | "newest" | "ending" | "distance" | undefined;
+    sort?: "distance" | "best" | "newest" | "ending" | undefined;
     category?: string | undefined;
     lat?: number | undefined;
-    lon?: number | undefined;
     radius?: number | undefined;
+    lon?: number | undefined;
     openNow?: boolean | undefined;
     flash?: boolean | undefined;
 }>;
@@ -295,8 +295,8 @@ export declare const NearbyStoresSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     limit: number;
     lat: number;
-    lon: number;
     radius: number;
+    lon: number;
 }, {
     lat: number;
     lon: number;
@@ -323,13 +323,13 @@ export declare const UseRedemptionSchema: z.ZodObject<{
     lon: z.ZodOptional<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     code: string;
-    storeId?: string | undefined;
     lat?: number | undefined;
+    storeId?: string | undefined;
     lon?: number | undefined;
 }, {
     code: string;
-    storeId?: string | undefined;
     lat?: number | undefined;
+    storeId?: string | undefined;
     lon?: number | undefined;
 }>;
 export declare const LoginSchema: z.ZodObject<{
@@ -380,12 +380,12 @@ export declare const WebhookIngestionSchema: z.ZodObject<{
     data: z.ZodRecord<z.ZodString, z.ZodUnknown>;
     signature: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    source: string;
     data: Record<string, unknown>;
+    source: string;
     signature: string;
 }, {
-    source: string;
     data: Record<string, unknown>;
+    source: string;
     signature: string;
 }>;
 export declare const PaginatedResponseSchema: <T extends z.ZodTypeAny>(itemSchema: T) => z.ZodObject<{

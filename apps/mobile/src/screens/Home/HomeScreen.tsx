@@ -1,0 +1,342 @@
+import React, { useEffect, useState, useRef } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  RefreshControl,
+  Animated,
+  Dimensions,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+// Components
+import { OfferCard } from '../../components/OfferCard';
+import { CategoryChip } from '../../components/CategoryChip';
+import { Empty } from '../../components/Empty';
+import { ErrorView } from '../../components/ErrorView';
+import { ListSkeleton, CategorySkeleton } from '../../components/Skeletons';
+
+// State and Utils
+import { useOffers, useAppActions, useUser } from '../../state/appStore';
+import { colors, spacing, typography } from '../../theme/tokens';
+import { useRTL } from '../../utils/rtl';
+import { track, EVENTS } from '../../analytics/track';
+import { mockCategories } from '../../api/client';
+
+// Types
+import { HomeStackParamList } from '../../navigation/RootNavigator';
+
+type HomeScreenNavigationProp = NativeStackNavigationProp<HomeStackParamList, 'HomeMain'>;
+
+const { width } = Dimensions.get('window');
+
+export const HomeScreen: React.FC = () => {
+  const navigation = useNavigation<HomeScreenNavigationProp>();
+  const { isRTL, rtlStyle } = useRTL();
+  
+  const offers = useOffers();
+  const user = useUser();
+  const { fetchHome, refreshOffers, setFilters } = useAppActions();
+  
+  const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
+  const [refreshing, setRefreshing] = useState(false);
+  const [pullToRefreshAnim] = useState(new Animated.Value(0));
+  const [tagRotation] = useState(new Animated.Value(0));
+
+  useEffect(() => {
+    fetchHome();
+    track(EVENTS.SCREEN_VIEW, { screen: 'Home' });
+  }, [fetchHome]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refreshOffers();
+    setRefreshing(false);
+  };
+
+  const handlePullToRefresh = (event: any) => {
+    const { contentOffset } = event.nativeEvent;
+    const pullDistance = Math.max(0, -contentOffset.y);
+    const maxPull = 100;
+    const progress = Math.min(pullDistance / maxPull, 1);
+    
+    pullToRefreshAnim.setValue(progress);
+    
+    // Rotate tag icon up to 10 degrees
+    const rotation = progress * 10;
+    tagRotation.setValue(rotation);
+  };
+
+  const handleCategorySelect = (categoryId: string) => {
+    const newCategory = selectedCategory === categoryId ? undefined : categoryId;
+    setSelectedCategory(newCategory);
+    setFilters({ category: newCategory });
+    track(EVENTS.SEARCH_FILTER, { category: newCategory });
+  };
+
+  const handleOfferPress = (offer: any) => {
+    navigation.navigate('OfferDetail', { offerId: offer.id });
+  };
+
+  const handleOfferSave = (offer: any) => {
+    // This would be handled by the store action
+    track(EVENTS.OFFER_SAVE, { offerId: offer.id });
+  };
+
+  const handleOfferShare = (offer: any) => {
+    track(EVENTS.OFFER_SHARE, { offerId: offer.id });
+  };
+
+  const renderHeader = () => (
+    <View style={[styles.header, rtlStyle(styles.header)]}>
+      <View style={styles.locationContainer}>
+        <Icon name="map-marker" size={16} color={colors.primary} />
+        <Text style={styles.locationText}>Tripoli, Libya</Text>
+      </View>
+      
+      <TouchableOpacity
+        style={styles.searchButton}
+        onPress={() => navigation.navigate('Search' as any)}
+        activeOpacity={0.7}
+      >
+        <Icon name="magnify" size={20} color={colors.textMuted} />
+        <Text style={styles.searchButtonText}>Search offers...</Text>
+      </TouchableOpacity>
+      
+      <TouchableOpacity style={styles.notificationButton} activeOpacity={0.7}>
+        <Icon name="bell-outline" size={24} color={colors.text} />
+        {user.notifications?.unread > 0 && (
+          <View style={styles.notificationBadge}>
+            <Text style={styles.notificationBadgeText}>
+              {user.notifications.unread}
+            </Text>
+          </View>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+
+  const renderCategories = () => (
+    <View style={styles.categoriesContainer}>
+      {offers.loading ? (
+        <CategorySkeleton />
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoriesScroll}
+        >
+          {mockCategories.map((category) => (
+            <CategoryChip
+              key={category.id}
+              category={category}
+              selected={selectedCategory === category.id}
+              onPress={() => handleCategorySelect(category.id)}
+            />
+          ))}
+        </ScrollView>
+      )}
+    </View>
+  );
+
+  const renderSection = (title: string, offers: any[], showAll?: boolean) => (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        {showAll && (
+          <TouchableOpacity activeOpacity={0.7}>
+            <Text style={styles.showAllText}>Show all</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+      
+      {offers.length === 0 ? (
+        <Empty
+          title="No offers in this section"
+          subtitle="Check back later for new deals"
+          icon="tag-outline"
+        />
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.offersScroll}
+        >
+          {offers.map((offer) => (
+            <OfferCard
+              key={offer.id}
+              offer={offer}
+              onPress={handleOfferPress}
+              onSave={handleOfferSave}
+              onShare={handleOfferShare}
+              style={styles.offerCard}
+            />
+          ))}
+        </ScrollView>
+      )}
+    </View>
+  );
+
+  const renderContent = () => {
+    if (offers.loading && offers.items.length === 0) {
+      return <ListSkeleton count={3} />;
+    }
+
+    if (offers.error) {
+      return (
+        <ErrorView
+          title="Failed to load offers"
+          message={offers.error}
+          onRetry={fetchHome}
+        />
+      );
+    }
+
+    if (offers.items.length === 0) {
+      return (
+        <Empty
+          title="No offers available"
+          subtitle="Try adjusting your filters or check back later"
+          icon="tag-outline"
+        />
+      );
+    }
+
+    // Split offers into sections
+    const nearYou = offers.items.slice(0, 3);
+    const trending = offers.items.slice(3, 6);
+    const endingSoon = offers.items
+      .filter(offer => new Date(offer.endAt).getTime() - Date.now() < 24 * 60 * 60 * 1000)
+      .slice(0, 3);
+
+    return (
+      <ScrollView
+        style={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.primary}
+          />
+        }
+        onScroll={handlePullToRefresh}
+        scrollEventThrottle={16}
+      >
+        {renderSection('Near you', nearYou, true)}
+        {renderSection('Trending', trending, true)}
+        {renderSection('Ending soon', endingSoon, true)}
+      </ScrollView>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      {renderHeader()}
+      {renderCategories()}
+      {renderContent()}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.bgLight,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: spacing.md,
+  },
+  locationText: {
+    ...typography.caption,
+    color: colors.primary,
+    marginLeft: spacing.xs,
+    fontWeight: '600',
+  },
+  searchButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.bgLight,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 20,
+    marginRight: spacing.md,
+  },
+  searchButtonText: {
+    ...typography.body,
+    color: colors.textMuted,
+    marginLeft: spacing.sm,
+  },
+  notificationButton: {
+    position: 'relative',
+    padding: spacing.xs,
+  },
+  notificationBadge: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    backgroundColor: colors.discount,
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  notificationBadgeText: {
+    ...typography.small,
+    color: colors.white,
+    fontWeight: 'bold',
+  },
+  categoriesContainer: {
+    backgroundColor: colors.white,
+    paddingVertical: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  categoriesScroll: {
+    paddingHorizontal: spacing.md,
+  },
+  content: {
+    flex: 1,
+  },
+  section: {
+    marginBottom: spacing.lg,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
+  },
+  sectionTitle: {
+    ...typography.h2,
+    color: colors.text,
+  },
+  showAllText: {
+    ...typography.caption,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  offersScroll: {
+    paddingHorizontal: spacing.md,
+  },
+  offerCard: {
+    marginRight: spacing.md,
+  },
+});

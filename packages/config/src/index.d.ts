@@ -51,9 +51,9 @@ declare const ConfigSchema: z.ZodObject<{
         bucket: z.ZodString;
         endpoint: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
+        region: string;
         accessKeyId: string;
         secretAccessKey: string;
-        region: string;
         bucket: string;
         endpoint?: string | undefined;
     }, {
@@ -243,9 +243,9 @@ declare const ConfigSchema: z.ZodObject<{
         password?: string | undefined;
     };
     s3: {
+        region: string;
         accessKeyId: string;
         secretAccessKey: string;
-        region: string;
         bucket: string;
         endpoint?: string | undefined;
     };

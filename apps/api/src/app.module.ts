@@ -8,6 +8,7 @@ import { PrismaModule } from './modules/prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { MerchantsModule } from './modules/merchants/merchants.module';
+import { HealthModule } from './modules/health/health.module';
 // Temporarily comment out missing modules
 // import { StoresModule } from './modules/stores/stores.module';
 // import { CategoriesModule } from './modules/categories/categories.module';
@@ -41,6 +42,7 @@ import { MerchantsModule } from './modules/merchants/merchants.module';
     // RedisModule,
 
     // Feature modules - only include existing ones
+    HealthModule,
     AuthModule,
     UsersModule,
     MerchantsModule,

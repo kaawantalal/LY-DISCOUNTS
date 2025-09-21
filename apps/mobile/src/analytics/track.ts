@@ -1,0 +1,150 @@
+// Analytics tracking utility
+// In a real app, this would integrate with Firebase Analytics, Mixpanel, etc.
+
+interface AnalyticsEvent {
+  name: string;
+  properties?: Record<string, any>;
+  timestamp?: number;
+}
+
+class Analytics {
+  private events: AnalyticsEvent[] = [];
+  private isEnabled = __DEV__ ? false : true; // Disable in development
+
+  track(name: string, properties?: Record<string, any>) {
+    if (!this.isEnabled) {
+      console.log(`[Analytics] ${name}`, properties);
+      return;
+    }
+
+    const event: AnalyticsEvent = {
+      name,
+      properties,
+      timestamp: Date.now(),
+    };
+
+    this.events.push(event);
+    
+    // In a real app, you would send this to your analytics service
+    console.log(`[Analytics] ${name}`, properties);
+    
+    // Example: Firebase Analytics
+    // firebase.analytics().logEvent(name, properties);
+    
+    // Example: Mixpanel
+    // mixpanel.track(name, properties);
+  }
+
+  // Screen tracking
+  screen(name: string, properties?: Record<string, any>) {
+    this.track('screen_view', {
+      screen_name: name,
+      ...properties,
+    });
+  }
+
+  // User properties
+  setUserProperties(properties: Record<string, any>) {
+    if (!this.isEnabled) return;
+    
+    console.log('[Analytics] User properties:', properties);
+    
+    // Example: Firebase Analytics
+    // Object.entries(properties).forEach(([key, value]) => {
+    //   firebase.analytics().setUserProperty(key, String(value));
+    // });
+  }
+
+  // User identification
+  identify(userId: string, properties?: Record<string, any>) {
+    if (!this.isEnabled) return;
+    
+    console.log('[Analytics] Identify user:', userId, properties);
+    
+    // Example: Firebase Analytics
+    // firebase.analytics().setUserId(userId);
+    // if (properties) {
+    //   this.setUserProperties(properties);
+    // }
+  }
+
+  // Reset user data
+  reset() {
+    if (!this.isEnabled) return;
+    
+    console.log('[Analytics] Reset user data');
+    
+    // Example: Firebase Analytics
+    // firebase.analytics().resetAnalyticsData();
+  }
+
+  // Get events for debugging
+  getEvents(): AnalyticsEvent[] {
+    return [...this.events];
+  }
+
+  // Clear events
+  clearEvents() {
+    this.events = [];
+  }
+}
+
+// Create singleton instance
+export const analytics = new Analytics();
+
+// Convenience functions for common events
+export const track = (name: string, properties?: Record<string, any>) => {
+  analytics.track(name, properties);
+};
+
+export const trackScreen = (name: string, properties?: Record<string, any>) => {
+  analytics.screen(name, properties);
+};
+
+export const trackUser = (userId: string, properties?: Record<string, any>) => {
+  analytics.identify(userId, properties);
+};
+
+// Predefined event names for consistency
+export const EVENTS = {
+  // App events
+  APP_OPEN: 'app_open',
+  APP_BACKGROUND: 'app_background',
+  APP_FOREGROUND: 'app_foreground',
+  
+  // Navigation events
+  TAB_SWITCH: 'tab_switch',
+  SCREEN_VIEW: 'screen_view',
+  
+  // Offer events
+  OFFER_VIEW: 'offer_view',
+  OFFER_SAVE: 'offer_save',
+  OFFER_UNSAVE: 'offer_unsave',
+  OFFER_SHARE: 'offer_share',
+  OFFER_REDEEM_START: 'redeem_start',
+  OFFER_REDEEM_CONFIRM: 'redeem_confirm',
+  OFFER_REDEEM_CANCEL: 'redeem_cancel',
+  
+  // Search events
+  SEARCH_QUERY: 'search_query',
+  SEARCH_FILTER: 'search_filter',
+  SEARCH_RESULT: 'search_result',
+  
+  // Map events
+  MAP_VIEW: 'map_view',
+  MAP_PIN_TAP: 'map_pin_tap',
+  MAP_LOCATION_UPDATE: 'map_location_update',
+  
+  // Profile events
+  PROFILE_EDIT: 'profile_edit',
+  LANGUAGE_CHANGE: 'language_change',
+  NOTIFICATION_TOGGLE: 'notification_toggle',
+  
+  // Error events
+  ERROR_NETWORK: 'error_network',
+  ERROR_API: 'error_api',
+  ERROR_CRASH: 'error_crash',
+} as const;
+
+// Type for event names
+export type EventName = typeof EVENTS[keyof typeof EVENTS];

@@ -17,6 +17,7 @@ const prisma_module_1 = require("./modules/prisma/prisma.module");
 const auth_module_1 = require("./modules/auth/auth.module");
 const users_module_1 = require("./modules/users/users.module");
 const merchants_module_1 = require("./modules/merchants/merchants.module");
+const health_module_1 = require("./modules/health/health.module");
 // Temporarily comment out missing modules
 // import { StoresModule } from './modules/stores/stores.module';
 // import { CategoriesModule } from './modules/categories/categories.module';
@@ -50,6 +51,7 @@ exports.AppModule = AppModule = __decorate([
             prisma_module_1.PrismaModule,
             // RedisModule,
             // Feature modules - only include existing ones
+            health_module_1.HealthModule,
             auth_module_1.AuthModule,
             users_module_1.UsersModule,
             merchants_module_1.MerchantsModule,

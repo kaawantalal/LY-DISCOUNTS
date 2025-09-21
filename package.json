@@ -6,6 +6,9 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "dev:api": "cd apps/api && pnpm dev",
+    "dev:mobile": "cd apps/mobile && pnpm start",
+    "start": "node scripts/start-dev.js",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
@@ -14,7 +17,9 @@
     "db:generate": "turbo run db:generate",
     "db:push": "turbo run db:push",
     "db:migrate": "turbo run db:migrate",
-    "db:seed": "turbo run db:seed"
+    "db:seed": "turbo run db:seed",
+    "health": "curl http://localhost:3001/api/v1/health",
+    "setup": "cp env.example .env && pnpm install"
   },
   "devDependencies": {
     "@commitlint/cli": "^17.7.1",
