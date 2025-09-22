@@ -15,10 +15,9 @@ import { useRoute, RouteProp } from '@react-navigation/native';
 // Components
 import { DiscountBadge } from '../../components/DiscountBadge';
 import { TimerPill } from '../../components/TimerPill';
-import { RedeemSheet } from '../../components/RedeemSheet';
 
 // State and Utils
-import { useAppActions, useRedeem } from '../../state/appStore';
+import { useAppActions, useCart } from '../../state/appStore';
 import { colors, spacing, typography, radius } from '../../theme/tokens';
 import { useRTL } from '../../utils/rtl';
 import { track, EVENTS } from '../../analytics/track';
@@ -36,12 +35,12 @@ export const OfferDetailScreen: React.FC = () => {
   const { offerId } = route.params;
   const { isRTL, rtlStyle } = useRTL();
   
-  const { startRedeem } = useAppActions();
-  const redeem = useRedeem();
+  const { addToCart } = useAppActions();
+  const cart = useCart();
   
   const [offer, setOffer] = useState(mockOffer);
-  const [showRedeemSheet, setShowRedeemSheet] = useState(false);
-  const [selectedBranch, setSelectedBranch] = useState(0);
+  const [selectedVariant, setSelectedVariant] = useState<string | undefined>();
+  const [quantity, setQuantity] = useState(1);
   const [showTerms, setShowTerms] = useState(false);
   const [headerOpacity] = useState(new Animated.Value(0));
 
@@ -58,13 +57,12 @@ export const OfferDetailScreen: React.FC = () => {
     }).start();
   }, [offerId, headerOpacity]);
 
-  const handleRedeem = async () => {
-    setShowRedeemSheet(true);
-    await startRedeem(offerId);
+  const handleAddToCart = async () => {
+    await addToCart(offerId, selectedVariant, quantity);
   };
 
-  const handleCloseRedeem = () => {
-    setShowRedeemSheet(false);
+  const handleQuantityChange = (newQuantity: number) => {
+    setQuantity(Math.max(1, newQuantity));
   };
 
   const branches = [
@@ -163,20 +161,44 @@ export const OfferDetailScreen: React.FC = () => {
 
       {/* CTA Button */}
       <View style={styles.ctaContainer}>
-        <TouchableOpacity
-          style={styles.redeemButton}
-          onPress={handleRedeem}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.redeemButtonText}>Redeem Offer</Text>
-        </TouchableOpacity>
+        {offer.type === 'product' ? (
+          <View style={styles.productActions}>
+            <View style={styles.quantitySelector}>
+              <TouchableOpacity
+                style={styles.quantityButton}
+                onPress={() => handleQuantityChange(quantity - 1)}
+                activeOpacity={0.7}
+              >
+                <Icon name="minus" size={20} color={colors.primary} />
+              </TouchableOpacity>
+              <Text style={styles.quantityText}>{quantity}</Text>
+              <TouchableOpacity
+                style={styles.quantityButton}
+                onPress={() => handleQuantityChange(quantity + 1)}
+                activeOpacity={0.7}
+              >
+                <Icon name="plus" size={20} color={colors.primary} />
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity
+              style={styles.addToCartButton}
+              onPress={handleAddToCart}
+              activeOpacity={0.8}
+            >
+              <Icon name="cart-plus" size={20} color={colors.white} />
+              <Text style={styles.addToCartButtonText}>Add to Cart</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={handleAddToCart}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.serviceButtonText}>Book Service</Text>
+          </TouchableOpacity>
+        )}
       </View>
-
-      {/* Redeem Sheet */}
-      <RedeemSheet
-        visible={showRedeemSheet}
-        onClose={handleCloseRedeem}
-      />
     </View>
   );
 };
@@ -310,13 +332,56 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  redeemButton: {
+  productActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  quantitySelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.bgLight,
+    borderRadius: radius,
+    padding: 4,
+  },
+  quantityButton: {
+    width: 32,
+    height: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 4,
+  },
+  quantityText: {
+    ...typography.h3,
+    color: colors.text,
+    fontWeight: '600',
+    marginHorizontal: spacing.md,
+    minWidth: 30,
+    textAlign: 'center',
+  },
+  addToCartButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    paddingVertical: spacing.md,
+    borderRadius: radius,
+    gap: spacing.sm,
+  },
+  addToCartButtonText: {
+    ...typography.h3,
+    color: colors.white,
+    fontWeight: 'bold',
+  },
+  serviceButton: {
     backgroundColor: colors.primary,
     paddingVertical: spacing.md,
     borderRadius: radius,
     alignItems: 'center',
   },
-  redeemButtonText: {
+  serviceButtonText: {
     ...typography.h3,
     color: colors.white,
     fontWeight: 'bold',

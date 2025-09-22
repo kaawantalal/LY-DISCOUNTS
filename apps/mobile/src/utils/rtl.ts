@@ -71,6 +71,7 @@ export const getRTLIcon = (iconName: string, isRTL: boolean): string => {
     'arrow-right': 'arrow-left',
     'arrow-back': 'arrow-forward',
     'arrow-forward': 'arrow-back',
+    'menu': 'menu', // Menu icon doesn't need mirroring
   };
   
   return rtlIcons[iconName] || iconName;

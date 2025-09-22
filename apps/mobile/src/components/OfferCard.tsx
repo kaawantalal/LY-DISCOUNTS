@@ -21,6 +21,7 @@ interface OfferCardProps {
   onPress?: (offer: Offer) => void;
   onSave?: (offer: Offer) => void;
   onShare?: (offer: Offer) => void;
+  onAddToCart?: (offer: Offer) => void;
   style?: any;
 }
 
@@ -32,6 +33,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
   onPress,
   onSave,
   onShare,
+  onAddToCart,
   style,
 }) => {
   const { isRTL, rtlStyle } = useRTL();
@@ -50,6 +52,11 @@ export const OfferCard: React.FC<OfferCardProps> = ({
   const handleShare = () => {
     track(EVENTS.OFFER_SHARE, { offerId: offer.id });
     onShare?.(offer);
+  };
+
+  const handleAddToCart = () => {
+    track(EVENTS.ADD_TO_CART, { offerId: offer.id });
+    onAddToCart?.(offer);
   };
 
   return (
@@ -131,6 +138,19 @@ export const OfferCard: React.FC<OfferCardProps> = ({
                 color={colors.textMuted}
               />
             </TouchableOpacity>
+            {offer.type === 'product' && (
+              <TouchableOpacity
+                style={[styles.actionButton, styles.cartButton]}
+                onPress={handleAddToCart}
+                activeOpacity={0.7}
+              >
+                <Icon
+                  name="cart-plus"
+                  size={20}
+                  color={colors.primary}
+                />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </View>
@@ -216,5 +236,9 @@ const styles = StyleSheet.create({
   actionButton: {
     padding: spacing.xs,
     marginLeft: spacing.sm,
+  },
+  cartButton: {
+    backgroundColor: colors.primaryLight,
+    borderRadius: 6,
   },
 });

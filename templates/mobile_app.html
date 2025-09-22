@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LY Discounts - Mobile App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #F8F9FA;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        
+        .app-container {
+            max-width: 375px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        /* Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 375px;
+            background: white;
+            border-top: 1px solid #E0E0E0;
+            display: flex;
+            padding: 8px 0;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            color: #757575;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-item.active {
+            color: #1A73E8;
+        }
+        
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 2px;
+            background: #1A73E8;
+            border-radius: 1px;
+        }
+        
+        /* Screen Management */
+        .screen {
+            display: none;
+            min-height: calc(100vh - 60px);
+            padding-bottom: 60px;
+        }
+        
+        .screen.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #1A73E8, #4285F4);
+            color: white;
+            padding: 20px;
+            padding-top: 40px;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+            font-size: 16px;
+        }
+        
+        .search-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .search-bar input {
+            background: none;
+            border: none;
+            color: white;
+            flex: 1;
+            font-size: 16px;
+        }
+        
+        .search-bar input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #FF3B30;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        /* Categories */
+        .categories {
+            display: flex;
+            padding: 16px;
+            gap: 8px;
+            overflow-x: auto;
+            background: white;
+            border-bottom: 1px solid #E0E0E0;
+        }
+        
+        .category-chip {
+            background: #F8F9FA;
+            padding: 8px 16px;
+            border-radius: 16px;
+            border: 1px solid #E0E0E0;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #757575;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .category-chip.selected {
+            background: #1A73E8;
+            color: white;
+            border-color: #1A73E8;
+        }
+        
+        /* Content */
+        .content {
+            padding: 16px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #212121;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .show-all {
+            font-size: 14px;
+            color: #1A73E8;
+            cursor: pointer;
+        }
+        
+        /* Offer Cards */
+        .offer-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .offer-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .offer-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            position: relative;
+        }
+        
+        .discount-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: #FF3B30;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .timer-pill {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #F9A825;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .offer-content {
+            padding: 16px;
+        }
+        
+        .offer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .offer-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212121;
+            flex: 1;
+        }
+        
+        .merchant {
+            color: #757575;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .offer-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            color: #757575;
+        }
+        
+        .meta-item span {
+            margin-left: 4px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: #F8F9FA;
+        }
+        
+        .action-btn.saved {
+            color: #FF3B30;
+        }
+        
+        /* Search Screen */
+        .search-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: white;
+            border-bottom: 1px solid #E0E0E0;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #E0E0E0;
+            border-radius: 20px;
+            font-size: 16px;
+        }
+        
+        .filter-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            margin-left: 12px;
+            cursor: pointer;
+            color: #1A73E8;
+        }
+        
+        /* Map Screen */
+        .map-container {
+            height: 400px;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            position: relative;
+        }
+        
+        .map-pin {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #FF3B30;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .map-pin:nth-child(1) { top: 30%; left: 20%; }
+        .map-pin:nth-child(2) { top: 60%; left: 70%; }
+        .map-pin:nth-child(3) { top: 40%; left: 50%; }
+        
+        /* Profile Screen */
+        .profile-header {
+            background: linear-gradient(135deg, #1A73E8, #4285F4);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        
+        .profile-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .profile-email {
+            opacity: 0.8;
+        }
+        
+        .stats-grid {
+            display: flex;
+            background: white;
+            margin: 16px;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1A73E8;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #757575;
+        }
+        
+        .divider {
+            width: 1px;
+            background: #E0E0E0;
+            margin: 0 16px;
+        }
+        
+        /* Settings */
+        .settings-section {
+            background: white;
+            margin: 16px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #F0F0F0;
+            cursor: pointer;
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-label {
+            font-size: 16px;
+            color: #212121;
+        }
+        
+        .setting-value {
+            font-size: 14px;
+            color: #757575;
+        }
+        
+        .toggle {
+            width: 50px;
+            height: 30px;
+            background: #E0E0E0;
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle.active {
+            background: #1A73E8;
+        }
+        
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 26px;
+            height: 26px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle.active::after {
+            transform: translateX(20px);
+        }
+        
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 20px;
+            max-width: 300px;
+            width: 100%;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #212121;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #757575;
+        }
+        
+        /* Animations */
+        .confetti {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            z-index: 1500;
+            pointer-events: none;
+            animation: confettiAnimation 1s ease-out;
+        }
+        
+        @keyframes confettiAnimation {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1A73E8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 375px) {
+            .app-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Home Screen -->
+        <div class="screen active" id="home-screen">
+            <div class="header">
+                <div class="notification-badge">3</div>
+                <h1>LY Discounts</h1>
+                <p>Find the best deals in Libya</p>
+                <div class="search-bar" onclick="showScreen('search-screen')">
+                    <input type="text" placeholder="Search offers..." readonly>
+                </div>
+            </div>
+            
+            <div class="categories">
+                {% for category in categories %}
+                <div class="category-chip {% if loop.first %}selected{% endif %}" 
+                     onclick="selectCategory(this, '{{ category.id }}')">
+                    {{ category.icon }} {{ category.name }}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="content">
+                <div class="section-title">
+                    Near You
+                    <span class="show-all" onclick="showAllOffers()">Show all</span>
+                </div>
+                
+                <div id="offers-container">
+                    {% for offer in offers %}
+                    <div class="offer-card" onclick="showOfferDetail('{{ offer.id }}')">
+                        <div class="offer-image">{{ offer.image }}</div>
+                        <div class="discount-badge">{{ offer.discount }}%</div>
+                        <div class="timer-pill">{{ offer.timeLeft }}</div>
+                        <div class="offer-content">
+                            <div class="offer-header">
+                                <div class="offer-title">{{ offer.title }}</div>
+                            </div>
+                            <div class="merchant">{{ offer.merchant }}</div>
+                            <div class="offer-meta">
+                                <div class="meta-item">⭐ {{ offer.rating }}</div>
+                                <div class="meta-item">📍 {{ offer.distance }}</div>
+                                <div class="action-buttons">
+                                    <button class="action-btn {% if offer.saved %}saved{% endif %}" 
+                                            onclick="event.stopPropagation(); saveOffer('{{ offer.id }}', this)">
+                                        {% if offer.saved %}❤️{% else %}🤍{% endif %}
+                                    </button>
+                                    <button class="action-btn" onclick="event.stopPropagation(); shareOffer('{{ offer.id }}')">📤</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search Screen -->
+        <div class="screen" id="search-screen">
+            <div class="search-header">
+                <button class="back-btn" onclick="showScreen('home-screen')">←</button>
+                <input type="text" class="search-input" placeholder="Search offers..." 
+                       onkeyup="searchOffers(this.value)">
+                <button class="filter-btn" onclick="showFilters()">⚙️</button>
+            </div>
+            <div class="content">
+                <div id="search-results">
+                    <!-- Search results will be populated here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Map Screen -->
+        <div class="screen" id="map-screen">
+            <div class="header">
+                <h1>Map</h1>
+                <p>Find offers near you</p>
+            </div>
+            <div class="map-container">
+                <div class="map-pin" onclick="selectMapPin(1)"></div>
+                <div class="map-pin" onclick="selectMapPin(2)"></div>
+                <div class="map-pin" onclick="selectMapPin(3)"></div>
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">🗺️</div>
+                    <div>Interactive Map</div>
+                    <div style="font-size: 14px; opacity: 0.8; margin-top: 8px;">Tap pins to see offers</div>
+                </div>
+            </div>
+            <div class="content">
+                <div class="section-title">Nearby Offers</div>
+                <div id="map-offers">
+                    <!-- Map offers will be populated here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Saved Screen -->
+        <div class="screen" id="saved-screen">
+            <div class="header">
+                <h1>Saved Offers</h1>
+                <p>Your favorite deals</p>
+            </div>
+            <div class="content">
+                <div id="saved-offers">
+                    <!-- Saved offers will be populated here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Screen -->
+        <div class="screen" id="profile-screen">
+            <div class="profile-header">
+                <div class="profile-avatar">{{ user.avatar }}</div>
+                <div class="profile-name">{{ user.name }}</div>
+                <div class="profile-email">{{ user.email }}</div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">{{ user.totalSaved }}</div>
+                    <div class="stat-label">Total Saved</div>
+                </div>
+                <div class="divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ user.offersUsed }}</div>
+                    <div class="stat-label">Offers Used</div>
+                </div>
+                <div class="divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ user.savedOffers }}</div>
+                    <div class="stat-label">Saved Offers</div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="setting-item" onclick="toggleLanguage()">
+                    <div class="setting-label">Language</div>
+                    <div class="setting-value">{{ user.language }}</div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">Notifications</div>
+                    <div class="toggle {% if user.notifications %}active{% endif %}" 
+                         onclick="event.stopPropagation(); toggleSetting(this, 'notifications')"></div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">Dark Mode</div>
+                    <div class="toggle {% if user.darkMode %}active{% endif %}" 
+                         onclick="event.stopPropagation(); toggleSetting(this, 'darkMode')"></div>
+                </div>
+                <div class="setting-item" onclick="showAbout()">
+                    <div class="setting-label">About</div>
+                    <div class="setting-value">→</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showScreen('home-screen')">Home</div>
+            <div class="nav-item" onclick="showScreen('search-screen')">Search</div>
+            <div class="nav-item" onclick="showScreen('map-screen')">Map</div>
+            <div class="nav-item" onclick="showScreen('saved-screen')">Saved</div>
+            <div class="nav-item" onclick="showScreen('profile-screen')">Profile</div>
+        </div>
+        
+        <!-- Modals -->
+        <div class="modal" id="filters-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Filters</div>
+                    <button class="close-btn" onclick="hideModal('filters-modal')">×</button>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <div style="font-weight: bold; margin-bottom: 8px;">Category</div>
+                    <div class="categories">
+                        {% for category in categories %}
+                        <div class="category-chip" onclick="selectCategory(this, '{{ category.id }}')">
+                            {{ category.icon }} {{ category.name }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <div style="font-weight: bold; margin-bottom: 8px;">Minimum Discount</div>
+                    <div class="categories">
+                        <div class="category-chip" onclick="selectCategory(this, '10%+')">10%+</div>
+                        <div class="category-chip" onclick="selectCategory(this, '20%+')">20%+</div>
+                        <div class="category-chip" onclick="selectCategory(this, '30%+')">30%+</div>
+                    </div>
+                </div>
+                <button style="width: 100%; padding: 12px; background: #1A73E8; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer;" onclick="applyFilters()">Apply Filters</button>
+            </div>
+        </div>
+        
+        <div class="modal" id="offer-detail-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Offer Details</div>
+                    <button class="close-btn" onclick="hideModal('offer-detail-modal')">×</button>
+                </div>
+                <div id="offer-detail-content">
+                    <!-- Offer details will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables
+        let currentOffers = {{ offers | tojson }};
+        let currentCategory = 'all';
+        
+        // Screen Management
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find corresponding nav item
+            const navMap = {
+                'home-screen': 0,
+                'search-screen': 1,
+                'map-screen': 2,
+                'saved-screen': 3,
+                'profile-screen': 4
+            };
+            
+            if (navMap[screenId] !== undefined) {
+                document.querySelectorAll('.nav-item')[navMap[screenId]].classList.add('active');
+            }
+            
+            // Load screen-specific data
+            if (screenId === 'saved-screen') {
+                loadSavedOffers();
+            } else if (screenId === 'map-screen') {
+                loadMapOffers();
+            }
+        }
+        
+        // Category Selection
+        function selectCategory(element, categoryId) {
+            // Remove selection from siblings
+            element.parentNode.querySelectorAll('.category-chip').forEach(chip => {
+                chip.classList.remove('selected');
+            });
+            
+            // Add selection to clicked element
+            element.classList.add('selected');
+            currentCategory = categoryId;
+            
+            // Filter offers
+            filterOffersByCategory(categoryId);
+        }
+        
+        // Filter offers by category
+        function filterOffersByCategory(categoryId) {
+            if (categoryId === 'all') {
+                renderOffers(currentOffers);
+            } else {
+                const filtered = currentOffers.filter(offer => 
+                    offer.category.toLowerCase() === categoryId.toLowerCase()
+                );
+                renderOffers(filtered);
+            }
+        }
+        
+        // Render offers
+        function renderOffers(offers) {
+            const container = document.getElementById('offers-container');
+            container.innerHTML = '';
+            
+            offers.forEach(offer => {
+                const offerCard = createOfferCard(offer);
+                container.appendChild(offerCard);
+            });
+        }
+        
+        // Create offer card element
+        function createOfferCard(offer) {
+            const card = document.createElement('div');
+            card.className = 'offer-card';
+            card.onclick = () => showOfferDetail(offer.id);
+            
+            card.innerHTML = `
+                <div class="offer-image">${offer.image}</div>
+                <div class="discount-badge">${offer.discount}%</div>
+                <div class="timer-pill">${offer.timeLeft}</div>
+                <div class="offer-content">
+                    <div class="offer-header">
+                        <div class="offer-title">${offer.title}</div>
+                    </div>
+                    <div class="merchant">${offer.merchant}</div>
+                    <div class="offer-meta">
+                        <div class="meta-item">⭐ ${offer.rating}</div>
+                        <div class="meta-item">📍 ${offer.distance}</div>
+                        <div class="action-buttons">
+                            <button class="action-btn ${offer.saved ? 'saved' : ''}" 
+                                    onclick="event.stopPropagation(); saveOffer('${offer.id}', this)">
+                                ${offer.saved ? '❤️' : '🤍'}
+                            </button>
+                            <button class="action-btn" onclick="event.stopPropagation(); shareOffer('${offer.id}')">📤</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Save Offer
+        async function saveOffer(offerId, button) {
+            try {
+                const response = await fetch('/api/save-offer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ offer_id: offerId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.saved) {
+                    button.classList.add('saved');
+                    button.textContent = '❤️';
+                    showConfetti();
+                } else {
+                    button.classList.remove('saved');
+                    button.textContent = '🤍';
+                }
+                
+                // Update local data
+                const offer = currentOffers.find(o => o.id === offerId);
+                if (offer) {
+                    offer.saved = data.saved;
+                }
+                
+            } catch (error) {
+                console.error('Error saving offer:', error);
+            }
+        }
+        
+        // Share Offer
+        function shareOffer(offerId) {
+            const offer = currentOffers.find(o => o.id === offerId);
+            if (offer) {
+                if (navigator.share) {
+                    navigator.share({
+                        title: offer.title,
+                        text: `Check out this amazing offer: ${offer.title} at ${offer.merchant}`,
+                        url: window.location.href
+                    });
+                } else {
+                    alert(`Sharing: ${offer.title} at ${offer.merchant}`);
+                }
+            }
+        }
+        
+        // Show Offer Detail
+        async function showOfferDetail(offerId) {
+            try {
+                const response = await fetch(`/api/offer/${offerId}`);
+                const offer = await response.json();
+                
+                const modal = document.getElementById('offer-detail-modal');
+                const content = document.getElementById('offer-detail-content');
+                
+                content.innerHTML = `
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">${offer.image}</div>
+                        <div style="font-size: 20px; font-weight: bold; margin-bottom: 8px;">${offer.title}</div>
+                        <div style="color: #757575;">${offer.merchant}</div>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-weight: bold; margin-bottom: 8px;">Description</div>
+                        <div style="color: #757575;">${offer.description}</div>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-weight: bold; margin-bottom: 8px;">Available Locations</div>
+                        <div style="color: #757575;">${offer.locations.join(', ')}</div>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-weight: bold; margin-bottom: 8px;">Terms & Conditions</div>
+                        <div style="color: #757575;">${offer.terms}</div>
+                    </div>
+                    <button style="width: 100%; padding: 12px; background: #1A73E8; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer;" onclick="redeemOffer('${offer.id}')">Redeem Offer</button>
+                `;
+                
+                modal.classList.add('active');
+                
+            } catch (error) {
+                console.error('Error loading offer details:', error);
+            }
+        }
+        
+        // Redeem Offer
+        async function redeemOffer(offerId) {
+            try {
+                const response = await fetch('/api/redeem-offer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ offer_id: offerId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    hideModal('offer-detail-modal');
+                    alert(`QR Code Generated: ${data.qr_code}\n\nExpires in: ${data.expires_in}\n\n${data.message}`);
+                } else {
+                    alert('Error generating QR code');
+                }
+                
+            } catch (error) {
+                console.error('Error redeeming offer:', error);
+            }
+        }
+        
+        // Search Offers
+        async function searchOffers(query) {
+            if (query.length < 2) return;
+            
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                const container = document.getElementById('search-results');
+                container.innerHTML = '';
+                
+                if (data.results.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; padding: 40px; color: #757575;">No results found</div>';
+                    return;
+                }
+                
+                data.results.forEach(offer => {
+                    const offerCard = createOfferCard(offer);
+                    container.appendChild(offerCard);
+                });
+                
+            } catch (error) {
+                console.error('Error searching offers:', error);
+            }
+        }
+        
+        // Load Saved Offers
+        async function loadSavedOffers() {
+            try {
+                const response = await fetch('/api/saved-offers');
+                const data = await response.json();
+                
+                const container = document.getElementById('saved-offers');
+                container.innerHTML = '';
+                
+                if (data.offers.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; padding: 40px; color: #757575;">No saved offers</div>';
+                    return;
+                }
+                
+                data.offers.forEach(offer => {
+                    const offerCard = createOfferCard(offer);
+                    container.appendChild(offerCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading saved offers:', error);
+            }
+        }
+        
+        // Load Map Offers
+        async function loadMapOffers() {
+            try {
+                const response = await fetch('/api/offers');
+                const data = await response.json();
+                
+                const container = document.getElementById('map-offers');
+                container.innerHTML = '';
+                
+                data.offers.forEach(offer => {
+                    const offerCard = createOfferCard(offer);
+                    container.appendChild(offerCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading map offers:', error);
+            }
+        }
+        
+        // Show Filters Modal
+        function showFilters() {
+            document.getElementById('filters-modal').classList.add('active');
+        }
+        
+        // Apply Filters
+        function applyFilters() {
+            hideModal('filters-modal');
+            // Filter logic would be implemented here
+            alert('Filters applied!');
+        }
+        
+        // Map Pin Selection
+        function selectMapPin(pinNumber) {
+            alert(`Selected pin ${pinNumber} - Loading nearby offers...`);
+        }
+        
+        // Toggle Settings
+        async function toggleSetting(toggle, setting) {
+            toggle.classList.toggle('active');
+            
+            try {
+                const response = await fetch('/api/user/update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ [setting]: toggle.classList.contains('active') })
+                });
+                
+                const data = await response.json();
+                console.log('Setting updated:', data);
+                
+            } catch (error) {
+                console.error('Error updating setting:', error);
+            }
+        }
+        
+        // Toggle Language
+        function toggleLanguage() {
+            alert('Language changed! Please restart app.');
+        }
+        
+        // Show About
+        function showAbout() {
+            alert('LY Discounts v1.0\nFind the best deals in Libya!');
+        }
+        
+        // Show All Offers
+        function showAllOffers() {
+            renderOffers(currentOffers);
+        }
+        
+        // Show Confetti Animation
+        function showConfetti() {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.textContent = '🎉';
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => {
+                confetti.remove();
+            }, 1000);
+        }
+        
+        // Modal Management
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+        
+        // Initialize app
+        console.log('LY Discounts App Loaded!');
+    </script>
+</body>
+</html>

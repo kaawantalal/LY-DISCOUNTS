@@ -121,9 +121,8 @@ export const EVENTS = {
   OFFER_SAVE: 'offer_save',
   OFFER_UNSAVE: 'offer_unsave',
   OFFER_SHARE: 'offer_share',
-  OFFER_REDEEM_START: 'redeem_start',
-  OFFER_REDEEM_CONFIRM: 'redeem_confirm',
-  OFFER_REDEEM_CANCEL: 'redeem_cancel',
+  ADD_TO_CART: 'add_to_cart',
+  REMOVE_FROM_CART: 'remove_from_cart',
   
   // Search events
   SEARCH_QUERY: 'search_query',
@@ -139,6 +138,19 @@ export const EVENTS = {
   PROFILE_EDIT: 'profile_edit',
   LANGUAGE_CHANGE: 'language_change',
   NOTIFICATION_TOGGLE: 'notification_toggle',
+  
+  // Category events
+  CATEGORY_ROOT_CHANGE: 'category_root_change',
+  CATEGORY_KIND_CHANGE: 'category_kind_change',
+  CATEGORY_SELECT: 'category_select',
+  CATEGORY_CLEAR: 'category_clear',
+  
+  // Order events
+  ORDER_CREATE: 'order_create',
+  ORDER_UPDATE: 'order_update',
+  PAYMENT_INITIATE: 'payment_initiate',
+  PAYMENT_SUCCESS: 'payment_success',
+  PAYMENT_FAILED: 'payment_failed',
   
   // Error events
   ERROR_NETWORK: 'error_network',

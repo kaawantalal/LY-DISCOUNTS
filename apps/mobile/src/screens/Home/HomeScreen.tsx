@@ -10,22 +10,22 @@ import {
   Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 // Components
 import { OfferCard } from '../../components/OfferCard';
 import { CategoryChip } from '../../components/CategoryChip';
+import { CartIcon } from '../../components/Cart/CartIcon';
 import { Empty } from '../../components/Empty';
 import { ErrorView } from '../../components/ErrorView';
 import { ListSkeleton, CategorySkeleton } from '../../components/Skeletons';
 
 // State and Utils
-import { useOffers, useAppActions, useUser } from '../../state/appStore';
+import { useOffers, useAppActions, useUser, useSelection, useTaxonomy } from '../../state/appStore';
 import { colors, spacing, typography } from '../../theme/tokens';
 import { useRTL } from '../../utils/rtl';
 import { track, EVENTS } from '../../analytics/track';
-import { mockCategories } from '../../api/client';
 
 // Types
 import { HomeStackParamList } from '../../navigation/RootNavigator';
@@ -40,9 +40,10 @@ export const HomeScreen: React.FC = () => {
   
   const offers = useOffers();
   const user = useUser();
-  const { fetchHome, refreshOffers, setFilters } = useAppActions();
+  const selection = useSelection();
+  const taxonomy = useTaxonomy();
+  const { fetchHome, refreshOffers, addToCart } = useAppActions();
   
-  const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [refreshing, setRefreshing] = useState(false);
   const [pullToRefreshAnim] = useState(new Animated.Value(0));
   const [tagRotation] = useState(new Animated.Value(0));
@@ -71,11 +72,8 @@ export const HomeScreen: React.FC = () => {
     tagRotation.setValue(rotation);
   };
 
-  const handleCategorySelect = (categoryId: string) => {
-    const newCategory = selectedCategory === categoryId ? undefined : categoryId;
-    setSelectedCategory(newCategory);
-    setFilters({ category: newCategory });
-    track(EVENTS.SEARCH_FILTER, { category: newCategory });
+  const handleDrawerOpen = () => {
+    navigation.dispatch(DrawerActions.openDrawer());
   };
 
   const handleOfferPress = (offer: any) => {
@@ -91,8 +89,20 @@ export const HomeScreen: React.FC = () => {
     track(EVENTS.OFFER_SHARE, { offerId: offer.id });
   };
 
+  const handleAddToCart = async (offer: any) => {
+    await addToCart(offer.id);
+  };
+
   const renderHeader = () => (
     <View style={[styles.header, rtlStyle(styles.header)]}>
+      <TouchableOpacity
+        style={styles.menuButton}
+        onPress={handleDrawerOpen}
+        activeOpacity={0.7}
+      >
+        <Icon name="menu" size={24} color={colors.text} />
+      </TouchableOpacity>
+      
       <View style={styles.locationContainer}>
         <Icon name="map-marker" size={16} color={colors.primary} />
         <Text style={styles.locationText}>Tripoli, Libya</Text>
@@ -107,6 +117,8 @@ export const HomeScreen: React.FC = () => {
         <Text style={styles.searchButtonText}>Search offers...</Text>
       </TouchableOpacity>
       
+      <CartIcon style={styles.cartIcon} />
+      
       <TouchableOpacity style={styles.notificationButton} activeOpacity={0.7}>
         <Icon name="bell-outline" size={24} color={colors.text} />
         {user.notifications?.unread > 0 && (
@@ -120,28 +132,19 @@ export const HomeScreen: React.FC = () => {
     </View>
   );
 
-  const renderCategories = () => (
-    <View style={styles.categoriesContainer}>
-      {offers.loading ? (
-        <CategorySkeleton />
-      ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoriesScroll}
-        >
-          {mockCategories.map((category) => (
-            <CategoryChip
-              key={category.id}
-              category={category}
-              selected={selectedCategory === category.id}
-              onPress={() => handleCategorySelect(category.id)}
-            />
-          ))}
-        </ScrollView>
-      )}
-    </View>
-  );
+  const getSelectedCategoryTitle = () => {
+    if (!selection.categoryId) return null;
+    const node = taxonomy[selection.categoryId];
+    return node ? node.title : null;
+  };
+
+  const getSectionTitle = (baseTitle: string) => {
+    const categoryTitle = getSelectedCategoryTitle();
+    if (categoryTitle) {
+      return `${baseTitle} in ${categoryTitle}`;
+    }
+    return baseTitle;
+  };
 
   const renderSection = (title: string, offers: any[], showAll?: boolean) => (
     <View style={styles.section}>
@@ -173,6 +176,7 @@ export const HomeScreen: React.FC = () => {
               onPress={handleOfferPress}
               onSave={handleOfferSave}
               onShare={handleOfferShare}
+              onAddToCart={handleAddToCart}
               style={styles.offerCard}
             />
           ))}
@@ -206,7 +210,43 @@ export const HomeScreen: React.FC = () => {
       );
     }
 
-    // Split offers into sections
+    // Split offers into sections based on selection
+    const hasSelection = selection.categoryId || selection.kind;
+    
+    if (hasSelection) {
+      // Show filtered sections
+      const featured = offers.items.slice(0, 3);
+      const topRated = offers.items
+        .filter(offer => offer.rating >= 4.0)
+        .slice(0, 3);
+      const expiringSoon = offers.items
+        .filter(offer => new Date(offer.endAt).getTime() - Date.now() < 24 * 60 * 60 * 1000)
+        .slice(0, 3);
+      const nearby = offers.items
+        .filter(offer => offer.distance <= 5)
+        .slice(0, 3);
+
+      return (
+        <ScrollView
+          style={styles.content}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              tintColor={colors.primary}
+            />
+          }
+          onScroll={handlePullToRefresh}
+          scrollEventThrottle={16}
+        >
+          {renderSection(getSectionTitle('Featured'), featured, true)}
+          {renderSection(getSectionTitle('Top Rated'), topRated, true)}
+          {renderSection(getSectionTitle('Expiring Soon'), expiringSoon, true)}
+          {renderSection(getSectionTitle('Nearby'), nearby, true)}
+        </ScrollView>
+      );
+    } else {
+      // Show default sections
     const nearYou = offers.items.slice(0, 3);
     const trending = offers.items.slice(3, 6);
     const endingSoon = offers.items
@@ -231,12 +271,12 @@ export const HomeScreen: React.FC = () => {
         {renderSection('Ending soon', endingSoon, true)}
       </ScrollView>
     );
+    }
   };
 
   return (
     <View style={styles.container}>
       {renderHeader()}
-      {renderCategories()}
       {renderContent()}
     </View>
   );
@@ -255,6 +295,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+  },
+  menuButton: {
+    padding: spacing.xs,
+    marginRight: spacing.sm,
   },
   locationContainer: {
     flexDirection: 'row',
@@ -282,6 +326,9 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginLeft: spacing.sm,
   },
+  cartIcon: {
+    marginRight: spacing.sm,
+  },
   notificationButton: {
     position: 'relative',
     padding: spacing.xs,
@@ -301,15 +348,6 @@ const styles = StyleSheet.create({
     ...typography.small,
     color: colors.white,
     fontWeight: 'bold',
-  },
-  categoriesContainer: {
-    backgroundColor: colors.white,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  categoriesScroll: {
-    paddingHorizontal: spacing.md,
   },
   content: {
     flex: 1,

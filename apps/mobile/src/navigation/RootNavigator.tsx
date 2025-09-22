@@ -2,6 +2,7 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createDrawerNavigator } from '@react-navigation/drawer';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 // Screens
@@ -11,7 +12,11 @@ import { MapScreen } from '../screens/Map/MapScreen';
 import { SavedScreen } from '../screens/Saved/SavedScreen';
 import { ProfileScreen } from '../screens/Profile/ProfileScreen';
 import { OfferDetailScreen } from '../screens/Offer/OfferDetailScreen';
+import { CartScreen } from '../components/Cart/CartScreen';
 import { AuthGate } from '../screens/Auth/AuthGate';
+
+// Components
+import { SideMenu } from '../components/SideMenu/SideMenu';
 
 // Theme
 import { colors, spacing } from '../theme/tokens';
@@ -19,8 +24,9 @@ import { useRTL } from '../utils/rtl';
 
 // Types
 export type RootStackParamList = {
-  MainTabs: undefined;
+  AppTabs: undefined;
   OfferDetail: { offerId: string };
+  Cart: undefined;
   Auth: undefined;
 };
 
@@ -66,6 +72,9 @@ const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 
 // Tab Navigator
 const Tab = createBottomTabNavigator<MainTabParamList>();
+
+// Drawer Navigator
+const Drawer = createDrawerNavigator();
 
 // Root Stack Navigator
 const RootStack = createNativeStackNavigator<RootStackParamList>();
@@ -283,6 +292,29 @@ const MainTabNavigator = () => {
   );
 };
 
+// App Tabs with Drawer
+const AppTabsNavigator = () => {
+  const { isRTL } = useRTL();
+
+  return (
+    <Drawer.Navigator
+      drawerPosition={isRTL ? 'right' : 'left'}
+      drawerContent={(props) => <SideMenu {...props} />}
+      screenOptions={{
+        headerShown: false,
+        drawerStyle: {
+          width: 280,
+        },
+        drawerType: 'front',
+        swipeEnabled: true,
+        swipeEdgeWidth: 20,
+      }}
+    >
+      <Drawer.Screen name="AppTabs" component={MainTabNavigator} />
+    </Drawer.Navigator>
+  );
+};
+
 // Root Navigator
 export const RootNavigator = () => {
   const { isRTL } = useRTL();
@@ -294,7 +326,7 @@ export const RootNavigator = () => {
           headerShown: false,
         }}
       >
-        <RootStack.Screen name="MainTabs" component={MainTabNavigator} />
+        <RootStack.Screen name="AppTabs" component={AppTabsNavigator} />
         <RootStack.Screen
           name="OfferDetail"
           component={OfferDetailScreen}
@@ -308,6 +340,13 @@ export const RootNavigator = () => {
             headerTitleStyle: {
               fontWeight: 'bold',
             },
+          }}
+        />
+        <RootStack.Screen
+          name="Cart"
+          component={CartScreen}
+          options={{
+            headerShown: false,
           }}
         />
         <RootStack.Screen name="Auth" component={AuthGate} />

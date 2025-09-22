@@ -14,6 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 // Components
 import { OfferCard } from '../../components/OfferCard';
 import { CategoryChip } from '../../components/CategoryChip';
+import { FilterChip } from '../../components/FilterChip';
 import { Empty } from '../../components/Empty';
 import { ListSkeleton } from '../../components/Skeletons';
 
@@ -250,6 +251,7 @@ export const SearchScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       {renderHeader()}
+      <FilterChip />
       {renderFilters()}
       {renderResults()}
       {renderFiltersModal()}

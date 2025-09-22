@@ -12,6 +12,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 // Components
 import { OfferCard } from '../../components/OfferCard';
+import { FilterChip } from '../../components/FilterChip';
 import { Empty } from '../../components/Empty';
 
 // State and Utils
@@ -154,6 +155,7 @@ export const MapScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      <FilterChip style={styles.filterChip} />
       {renderMap()}
       {renderOfferCarousel()}
       {selectedOffer && renderSelectedOffer()}
@@ -165,6 +167,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bgLight,
+  },
+  filterChip: {
+    position: 'absolute',
+    top: spacing.md,
+    left: spacing.md,
+    right: spacing.md,
+    zIndex: 1000,
   },
   mapContainer: {
     flex: 1,
