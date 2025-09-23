@@ -11,6 +11,14 @@ import { RootNavigator } from './navigation/RootNavigator';
 // State
 import { useAppStore } from './state/appStore';
 
+// Services
+import { NotificationService } from './services/NotificationService';
+import { OfflineService } from './services/OfflineService';
+import { BiometricService } from './services/BiometricService';
+
+// Components
+import { OfflineBanner } from './components/OfflineBanner';
+
 // Utils
 import { setupRTL } from './utils/rtl';
 import { track, EVENTS } from './analytics/track';
@@ -293,6 +301,13 @@ const App: React.FC = () => {
         // Set i18n language
         await i18n.changeLanguage(user.locale);
         
+        // Initialize services
+        await Promise.all([
+          NotificationService.getInstance().initialize(),
+          OfflineService.getInstance().initialize(),
+          BiometricService.getInstance().initialize(),
+        ]);
+        
         // Track app open
         track(EVENTS.APP_OPEN, { locale: user.locale });
         
@@ -325,6 +340,7 @@ const App: React.FC = () => {
           backgroundColor={colors.white}
           translucent={false}
         />
+        <OfflineBanner />
         <RootNavigator />
       </SafeAreaProvider>
     </GestureHandlerRootView>

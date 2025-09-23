@@ -1,61 +1,63 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-// Temporarily comment out missing imports
-// import { ThrottlerModule } from '@nestjs/throttler';
-// import { loadConfig } from '@ly-discounts/config';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { BullModule } from '@nestjs/bull';
 import { PrismaModule } from './modules/prisma/prisma.module';
-// import { RedisModule } from './modules/redis/redis.module';
+import { RedisModule } from './modules/redis/redis.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { MerchantsModule } from './modules/merchants/merchants.module';
 import { HealthModule } from './modules/health/health.module';
-// Temporarily comment out missing modules
-// import { StoresModule } from './modules/stores/stores.module';
-// import { CategoriesModule } from './modules/categories/categories.module';
-// import { OffersModule } from './modules/offers/offers.module';
-// import { RedemptionsModule } from './modules/redemptions/redemptions.module';
-// import { SearchModule } from './modules/search/search.module';
-// import { FavoritesModule } from './modules/favorites/favorites.module';
-// import { FollowsModule } from './modules/follows/follows.module';
-// import { IngestionModule } from './modules/ingestion/ingestion.module';
-// import { UploadModule } from './modules/upload/upload.module';
-// import { NotificationsModule } from './modules/notifications/notifications.module';
+import { OffersModule } from './modules/offers/offers.module';
+import { CategoriesModule } from './modules/categories/categories.module';
+import { CartModule } from './modules/cart/cart.module';
+import { OrdersModule } from './modules/orders/orders.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { SecurityModule } from './modules/security/security.module';
+import { SupportModule } from './modules/support/support.module';
 
 @Module({
   imports: [
-    // Configuration - simplified for now
+    // Configuration
     ConfigModule.forRoot({
       isGlobal: true,
-      // load: [loadConfig],
     }),
 
-    // Rate limiting - temporarily disabled
-    // ThrottlerModule.forRootAsync({
-    //   useFactory: () => ({
-    //     ttl: 15 * 60 * 1000, // 15 minutes
-    //     limit: 100, // 100 requests per window
-    //   }),
-    // }),
+    // Rate limiting
+    ThrottlerModule.forRootAsync({
+      useFactory: () => ({
+        ttl: 15 * 60 * 1000, // 15 minutes
+        limit: 100, // 100 requests per window
+      }),
+    }),
+
+    // Redis and Bull Queue
+    RedisModule,
+    BullModule.forRoot({
+      redis: {
+        host: process.env.REDIS_HOST || 'localhost',
+        port: parseInt(process.env.REDIS_PORT || '6379'),
+        password: process.env.REDIS_PASSWORD,
+      },
+    }),
 
     // Core modules
     PrismaModule,
-    // RedisModule,
 
-    // Feature modules - only include existing ones
+    // Feature modules
     HealthModule,
     AuthModule,
     UsersModule,
     MerchantsModule,
-    // StoresModule,
-    // CategoriesModule,
-    // OffersModule,
-    // RedemptionsModule,
-    // SearchModule,
-    // FavoritesModule,
-    // FollowsModule,
-    // IngestionModule,
-    // UploadModule,
-    // NotificationsModule,
+    OffersModule,
+    CategoriesModule,
+    CartModule,
+    OrdersModule,
+    NotificationsModule,
+    AnalyticsModule,
+    SecurityModule,
+    SupportModule,
   ],
 })
 export class AppModule {}

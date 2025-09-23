@@ -387,6 +387,139 @@ export const api = {
       return { success: true };
     }
   },
+
+  // Notification operations
+  registerNotificationToken: async (token: string) => {
+    try {
+      const response = await apiClient.post('/notifications/register-token', { token });
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock register notification token');
+      return { success: true };
+    }
+  },
+
+  getUserNotificationPreferences: async (userId: string) => {
+    try {
+      const response = await apiClient.get(`/notifications/preferences/${userId}`);
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock notification preferences');
+      return { optimalHour: 18 };
+    }
+  },
+
+  getNearbyOffers: async (location: { latitude: number; longitude: number; radius?: number }) => {
+    try {
+      const response = await apiClient.get('/offers/nearby', {
+        params: {
+          latitude: location.latitude,
+          longitude: location.longitude,
+          radius: location.radius || 5,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock nearby offers');
+      return mockOffers.slice(0, 3);
+    }
+  },
+
+  // Analytics operations
+  getUserAnalytics: async () => {
+    try {
+      const response = await apiClient.get('/analytics/user');
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock user analytics');
+      return {
+        totalSpent: 150.99,
+        totalOrders: 8,
+        averageOrderValue: 18.87,
+        favoriteCategories: [],
+        loyaltyPoints: 150,
+        tier: 'silver',
+      };
+    }
+  },
+
+  getMerchantAnalytics: async (period: string = '30d') => {
+    try {
+      const response = await apiClient.get('/analytics/merchant', {
+        params: { period },
+      });
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock merchant analytics');
+      return {
+        totalSales: 2500.99,
+        totalOrders: 125,
+        averageOrderValue: 20.01,
+        conversionRate: 12.5,
+        customerRetentionRate: 75.0,
+      };
+    }
+  },
+
+  // Support operations
+  createTicket: async (ticketData: {
+    subject: string;
+    description: string;
+    category: string;
+    priority?: string;
+  }) => {
+    try {
+      const response = await apiClient.post('/support/tickets', ticketData);
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock create ticket');
+      return {
+        id: `ticket_${Date.now()}`,
+        status: 'open',
+        ...ticketData,
+      };
+    }
+  },
+
+  getTickets: async () => {
+    try {
+      const response = await apiClient.get('/support/tickets');
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock tickets');
+      return [];
+    }
+  },
+
+  createChatSession: async (merchantId?: string) => {
+    try {
+      const response = await apiClient.post('/support/chat/sessions', { merchantId });
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock chat session');
+      return {
+        id: `chat_${Date.now()}`,
+        status: 'active',
+      };
+    }
+  },
+
+  sendChatMessage: async (sessionId: string, message: string, type: string = 'text') => {
+    try {
+      const response = await apiClient.post(`/support/chat/sessions/${sessionId}/messages`, {
+        message,
+        type,
+      });
+      return response.data;
+    } catch (error) {
+      console.warn('Using mock send chat message');
+      return {
+        id: `msg_${Date.now()}`,
+        message,
+        timestamp: new Date().toISOString(),
+      };
+    }
+  },
 };
 
 export default apiClient;
