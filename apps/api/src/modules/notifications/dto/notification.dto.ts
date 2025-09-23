@@ -19,3 +19,4 @@ export class SendLocationNotificationDto {
   radius?: number = 5;
 }
 
+
