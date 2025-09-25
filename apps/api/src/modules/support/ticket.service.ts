@@ -6,9 +6,9 @@ export interface SupportTicket {
   userId: string;
   subject: string;
   description: string;
-  category: 'technical' | 'billing' | 'general' | 'complaint' | 'suggestion';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  status: 'open' | 'in_progress' | 'resolved' | 'closed';
+  category: 'TECHNICAL' | 'BILLING' | 'GENERAL' | 'COMPLAINT' | 'SUGGESTION';
+  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
   assignedAgentId?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -34,8 +34,8 @@ export class TicketService {
     userId: string,
     subject: string,
     description: string,
-    category: string,
-    priority: string = 'medium',
+    category: 'TECHNICAL' | 'BILLING' | 'GENERAL' | 'COMPLAINT' | 'SUGGESTION',
+    priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT' = 'MEDIUM',
   ): Promise<SupportTicket> {
     const ticket = await this.prisma.supportTicket.create({
       data: {
@@ -44,7 +44,7 @@ export class TicketService {
         description,
         category,
         priority,
-        status: 'open',
+        status: 'OPEN',
       },
     });
 
@@ -117,7 +117,7 @@ export class TicketService {
 
   async updateTicketStatus(
     ticketId: string,
-    status: string,
+    status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED',
     agentId?: string,
   ): Promise<SupportTicket> {
     const updateData: any = { status };
@@ -126,7 +126,7 @@ export class TicketService {
       updateData.assignedAgentId = agentId;
     }
 
-    if (status === 'resolved' || status === 'closed') {
+    if (status === 'RESOLVED' || status === 'CLOSED') {
       updateData.resolvedAt = new Date();
     }
 
@@ -176,7 +176,7 @@ export class TicketService {
       where: { id: ticketId },
       data: {
         assignedAgentId: agentId,
-        status: 'in_progress',
+        status: 'IN_PROGRESS',
       },
     });
 
@@ -191,16 +191,16 @@ export class TicketService {
     avgResolutionTime: number;
   }> {
     const [open, inProgress, resolved, closed] = await Promise.all([
-      this.prisma.supportTicket.count({ where: { status: 'open' } }),
-      this.prisma.supportTicket.count({ where: { status: 'in_progress' } }),
-      this.prisma.supportTicket.count({ where: { status: 'resolved' } }),
-      this.prisma.supportTicket.count({ where: { status: 'closed' } }),
+      this.prisma.supportTicket.count({ where: { status: 'OPEN' } }),
+      this.prisma.supportTicket.count({ where: { status: 'IN_PROGRESS' } }),
+      this.prisma.supportTicket.count({ where: { status: 'RESOLVED' } }),
+      this.prisma.supportTicket.count({ where: { status: 'CLOSED' } }),
     ]);
 
     // Calculate average resolution time
     const resolvedTickets = await this.prisma.supportTicket.findMany({
       where: {
-        status: { in: ['resolved', 'closed'] },
+        status: { in: ['RESOLVED', 'CLOSED'] },
         resolvedAt: { not: null },
       },
       select: {
@@ -225,5 +225,7 @@ export class TicketService {
     };
   }
 }
+
+
 
 

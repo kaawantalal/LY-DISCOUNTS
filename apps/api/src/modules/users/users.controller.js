@@ -20,7 +20,6 @@ const users_dto_1 = require("./dto/users.dto");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const roles_guard_1 = require("../auth/guards/roles.guard");
 const roles_decorator_1 = require("../auth/decorators/roles.decorator");
-const schema_1 = require("@ly-discounts/schema");
 let UsersController = class UsersController {
     usersService;
     constructor(usersService) {
@@ -58,7 +57,7 @@ exports.UsersController = UsersController;
 __decorate([
     (0, common_1.Post)(),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
-    (0, roles_decorator_1.Roles)(schema_1.UserRole.ADMIN),
+    (0, roles_decorator_1.Roles)(UserRole.ADMIN),
     (0, swagger_1.ApiOperation)({ summary: 'Create a new user (Admin only)' }),
     (0, swagger_1.ApiResponse)({ status: 201, description: 'User created successfully' }),
     __param(0, (0, common_1.Body)()),
@@ -69,7 +68,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
-    (0, roles_decorator_1.Roles)(schema_1.UserRole.ADMIN),
+    (0, roles_decorator_1.Roles)(UserRole.ADMIN),
     (0, swagger_1.ApiOperation)({ summary: 'Get all users (Admin only)' }),
     (0, swagger_1.ApiQuery)({ name: 'page', required: false, type: Number, description: 'Page number' }),
     (0, swagger_1.ApiQuery)({ name: 'limit', required: false, type: Number, description: 'Items per page' }),
@@ -101,7 +100,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
-    (0, roles_decorator_1.Roles)(schema_1.UserRole.ADMIN),
+    (0, roles_decorator_1.Roles)(UserRole.ADMIN),
     (0, swagger_1.ApiOperation)({ summary: 'Get user by ID (Admin only)' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'User retrieved successfully' }),
     __param(0, (0, common_1.Param)('id')),
@@ -122,7 +121,7 @@ __decorate([
 __decorate([
     (0, common_1.Patch)(':id'),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
-    (0, roles_decorator_1.Roles)(schema_1.UserRole.ADMIN),
+    (0, roles_decorator_1.Roles)(UserRole.ADMIN),
     (0, swagger_1.ApiOperation)({ summary: 'Update user by ID (Admin only)' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'User updated successfully' }),
     __param(0, (0, common_1.Param)('id')),
@@ -134,7 +133,7 @@ __decorate([
 __decorate([
     (0, common_1.Patch)(':id/promote-merchant'),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
-    (0, roles_decorator_1.Roles)(schema_1.UserRole.ADMIN),
+    (0, roles_decorator_1.Roles)(UserRole.ADMIN),
     (0, swagger_1.ApiOperation)({ summary: 'Promote user to merchant (Admin only)' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'User promoted to merchant successfully' }),
     __param(0, (0, common_1.Param)('id')),
@@ -145,7 +144,7 @@ __decorate([
 __decorate([
     (0, common_1.Delete)(':id'),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
-    (0, roles_decorator_1.Roles)(schema_1.UserRole.ADMIN),
+    (0, roles_decorator_1.Roles)(UserRole.ADMIN),
     (0, swagger_1.ApiOperation)({ summary: 'Delete user by ID (Admin only)' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'User deleted successfully' }),
     __param(0, (0, common_1.Param)('id')),

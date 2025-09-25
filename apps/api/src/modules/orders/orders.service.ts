@@ -1,87 +1,114 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateOrderDto, CancelOrderDto } from './dto/order.dto';
+import { OrderStatus } from '@prisma/client';
 
 @Injectable()
 export class OrdersService {
   constructor(private prisma: PrismaService) {}
 
-  async createOrder(userId: string, orderData: any) {
-    // Get user's cart
-    const cart = await this.prisma.cart.findUnique({
-      where: { userId },
-      include: {
-        items: {
-          include: {
-            offer: true,
-          },
-        },
-      },
+  async createOrder(userId: string, createOrderDto: CreateOrderDto) {
+    const { items, fulfillment } = createOrderDto;
+
+    if (!items || items.length === 0) {
+      throw new BadRequestException('Order must contain at least one item');
+    }
+
+    // Get offers and validate
+    const offerIds = items.map(item => item.offerId);
+    const offers = await this.prisma.offer.findMany({
+      where: { id: { in: offerIds } },
+      include: { merchant: true },
     });
 
-    if (!cart || cart.items.length === 0) {
-      throw new BadRequestException('Cart is empty');
+    if (offers.length !== offerIds.length) {
+      throw new BadRequestException('One or more offers not found');
     }
 
-    // Validate stock availability
-    for (const item of cart.items) {
-      if (item.offer.type === 'product' && item.offer.stock !== null) {
-        if (item.offer.stock < item.quantity) {
-          throw new BadRequestException(`Insufficient stock for ${item.offer.title}`);
+    // Validate stock and compute totals
+    let subtotal = 0;
+    const orderItems = [];
+
+    for (const item of items) {
+      const offer = offers.find(o => o.id === item.offerId);
+      if (!offer) {
+        throw new BadRequestException(`Offer ${item.offerId} not found`);
+      }
+
+      if (!offer.active) {
+        throw new BadRequestException(`Offer ${offer.title} is not active`);
+      }
+
+      const now = new Date();
+      if (now < offer.startsAt || now > offer.endsAt) {
+        throw new BadRequestException(`Offer ${offer.title} is not available at this time`);
+      }
+
+      // Check stock if applicable
+      if (offer.values && typeof offer.values === 'object') {
+        const offerValues = offer.values as any;
+        if (offerValues.stock !== undefined && offerValues.stock < item.qty) {
+          throw new BadRequestException(`Insufficient stock for ${offer.title}`);
         }
       }
+
+      // Calculate price (simplified - would need proper pricing logic)
+      const price = this.calculateOfferPrice(offer, item.qty);
+      const itemTotal = price * item.qty;
+      subtotal += itemTotal;
+
+      orderItems.push({
+        offerId: item.offerId,
+        qty: item.qty,
+        price,
+        total: itemTotal,
+      });
     }
+
+    // Calculate tax (simplified)
+    const tax = subtotal * 0.1; // 10% tax
+    const total = subtotal + tax;
+
+    // Get merchant ID from first offer (assuming all items are from same merchant)
+    const merchantId = offers[0].merchantId;
 
     // Create order
     const order = await this.prisma.order.create({
       data: {
         userId,
-        status: 'pending',
-        total: cart.total,
-        shippingAddress: orderData.shippingAddress,
-        paymentMethod: orderData.paymentMethod || 'tlink',
-        items: {
-          create: cart.items.map(item => ({
-            offerId: item.offerId,
-            variantId: item.variantId,
-            quantity: item.quantity,
-            price: item.price,
-          })),
-        },
+        merchantId,
+        status: OrderStatus.PENDING,
+        fulfillment,
+        items: orderItems,
+        subtotal,
+        tax,
+        total,
+        currency: 'LYD',
       },
       include: {
-        items: {
-          include: {
-            offer: {
-              include: {
-                merchant: true,
-              },
-            },
-          },
-        },
+        user: true,
+        merchant: true,
       },
     });
 
     // Update stock for products
-    for (const item of cart.items) {
-      if (item.offer.type === 'product' && item.offer.stock !== null) {
-        await this.prisma.offer.update({
-          where: { id: item.offerId },
-          data: {
-            stock: item.offer.stock - item.quantity,
-          },
-        });
+    for (const item of items) {
+      const offer = offers.find(o => o.id === item.offerId);
+      if (offer && offer.values && typeof offer.values === 'object') {
+        const offerValues = offer.values as any;
+        if (offerValues.stock !== undefined) {
+          await this.prisma.offer.update({
+            where: { id: item.offerId },
+            data: {
+              values: {
+                ...offerValues,
+                stock: offerValues.stock - item.qty,
+              },
+            },
+          });
+        }
       }
     }
-
-    // Clear cart
-    await this.prisma.cartItem.deleteMany({
-      where: { cartId: cart.id },
-    });
-
-    await this.prisma.cart.update({
-      where: { id: cart.id },
-      data: { total: 0 },
-    });
 
     return order;
   }
@@ -95,17 +122,10 @@ export class OrdersService {
     const order = await this.prisma.order.findUnique({
       where,
       include: {
-        items: {
-          include: {
-            offer: {
-              include: {
-                merchant: true,
-                category: true,
-              },
-            },
-          },
-        },
         user: true,
+        merchant: true,
+        payments: true,
+        fulfillments: true,
       },
     });
 
@@ -113,7 +133,32 @@ export class OrdersService {
       throw new NotFoundException('Order not found');
     }
 
-    return order;
+    // Get offer details for items
+    const offerIds = order.items.map((item: any) => item.offerId);
+    const offers = await this.prisma.offer.findMany({
+      where: { id: { in: offerIds } },
+      include: {
+        merchant: true,
+        offerCategories: {
+          include: {
+            category: true,
+          },
+        },
+      },
+    });
+
+    const enrichedItems = order.items.map((item: any) => {
+      const offer = offers.find(o => o.id === item.offerId);
+      return {
+        ...item,
+        offer,
+      };
+    });
+
+    return {
+      ...order,
+      items: enrichedItems,
+    };
   }
 
   async getUserOrders(userId: string, page: number = 1, limit: number = 20) {
@@ -121,15 +166,9 @@ export class OrdersService {
       this.prisma.order.findMany({
         where: { userId },
         include: {
-          items: {
-            include: {
-              offer: {
-                include: {
-                  merchant: true,
-                },
-              },
-            },
-          },
+          merchant: true,
+          payments: true,
+          fulfillments: true,
         },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
@@ -147,41 +186,54 @@ export class OrdersService {
     };
   }
 
-  async updateOrderStatus(orderId: string, status: string) {
-    const validStatuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
-    
-    if (!validStatuses.includes(status)) {
-      throw new BadRequestException('Invalid status');
-    }
-
-    const order = await this.prisma.order.update({
+  async cancelOrder(orderId: string, userId: string, cancelOrderDto?: CancelOrderDto) {
+    const order = await this.prisma.order.findUnique({
       where: { id: orderId },
-      data: { status },
     });
 
-    return order;
-  }
-
-  async initiatePayment(orderId: string) {
-    const order = await this.getOrder(orderId);
-
-    if (order.status !== 'pending') {
-      throw new BadRequestException('Order is not in pending status');
+    if (!order) {
+      throw new NotFoundException('Order not found');
     }
 
-    // Generate payment URL (this would integrate with tlink API)
-    const paymentUrl = await this.generatePaymentUrl(order);
+    if (order.userId !== userId) {
+      throw new BadRequestException('You can only cancel your own orders');
+    }
 
-    // Update order status
-    await this.prisma.order.update({
+    if (order.status !== OrderStatus.PENDING) {
+      throw new BadRequestException('Only pending orders can be cancelled');
+    }
+
+    const updatedOrder = await this.prisma.order.update({
       where: { id: orderId },
-      data: { status: 'confirmed' },
+      data: {
+        status: OrderStatus.CANCELLED,
+        cancelledAt: new Date(),
+      },
     });
 
-    return {
-      orderId,
-      paymentUrl,
-    };
+    // Restore stock
+    for (const item of order.items as any[]) {
+      const offer = await this.prisma.offer.findUnique({
+        where: { id: item.offerId },
+      });
+
+      if (offer && offer.values && typeof offer.values === 'object') {
+        const offerValues = offer.values as any;
+        if (offerValues.stock !== undefined) {
+          await this.prisma.offer.update({
+            where: { id: item.offerId },
+            data: {
+              values: {
+                ...offerValues,
+                stock: offerValues.stock + item.qty,
+              },
+            },
+          });
+        }
+      }
+    }
+
+    return updatedOrder;
   }
 
   async getAllOrders(filters: any = {}) {
@@ -195,15 +247,9 @@ export class OrdersService {
         where,
         include: {
           user: true,
-          items: {
-            include: {
-              offer: {
-                include: {
-                  merchant: true,
-                },
-              },
-            },
-          },
+          merchant: true,
+          payments: true,
+          fulfillments: true,
         },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
@@ -221,11 +267,25 @@ export class OrdersService {
     };
   }
 
-  private async generatePaymentUrl(order: any): Promise<string> {
-    // This would integrate with tlink API
-    // For now, return a mock URL
-    return `https://tlink.ly/payment/${order.id}`;
+  private calculateOfferPrice(offer: any, quantity: number): number {
+    // Simplified pricing logic - would need proper implementation based on offer type
+    if (offer.values && typeof offer.values === 'object') {
+      const offerValues = offer.values as any;
+      
+      if (offerValues.price) {
+        return offerValues.price;
+      }
+      
+      if (offerValues.originalPrice && offerValues.discount) {
+        return offerValues.originalPrice - offerValues.discount;
+      }
+    }
+    
+    // Default fallback
+    return 10.0;
   }
 }
+
+
 
 

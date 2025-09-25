@@ -1,0 +1,112 @@
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateOfferDto, UpdateOfferDto } from './dto/offer.dto';
+export declare class OffersService {
+    private prisma;
+    constructor(prisma: PrismaService);
+    create(createOfferDto: CreateOfferDto, merchantId: string): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        title: string;
+        titleAr: string;
+        description: string | null;
+        descAr: string | null;
+        type: import("@prisma/client").$Enums.OfferType;
+        values: import("@prisma/client/runtime/library").JsonValue;
+        startsAt: Date;
+        endsAt: Date;
+        active: boolean;
+        imageUrls: string[];
+        terms: string | null;
+        termsAr: string | null;
+        merchantId: string;
+        storeId: string | null;
+    }>;
+    findAll(filters?: any): Promise<{
+        offers: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            title: string;
+            titleAr: string;
+            description: string | null;
+            descAr: string | null;
+            type: import("@prisma/client").$Enums.OfferType;
+            values: import("@prisma/client/runtime/library").JsonValue;
+            startsAt: Date;
+            endsAt: Date;
+            active: boolean;
+            imageUrls: string[];
+            terms: string | null;
+            termsAr: string | null;
+            merchantId: string;
+            storeId: string | null;
+        }[];
+        total: number;
+        page: any;
+        limit: any;
+        totalPages: number;
+    }>;
+    findOne(id: string): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        title: string;
+        titleAr: string;
+        description: string | null;
+        descAr: string | null;
+        type: import("@prisma/client").$Enums.OfferType;
+        values: import("@prisma/client/runtime/library").JsonValue;
+        startsAt: Date;
+        endsAt: Date;
+        active: boolean;
+        imageUrls: string[];
+        terms: string | null;
+        termsAr: string | null;
+        merchantId: string;
+        storeId: string | null;
+    }>;
+    update(id: string, updateOfferDto: UpdateOfferDto, merchantId: string): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        title: string;
+        titleAr: string;
+        description: string | null;
+        descAr: string | null;
+        type: import("@prisma/client").$Enums.OfferType;
+        values: import("@prisma/client/runtime/library").JsonValue;
+        startsAt: Date;
+        endsAt: Date;
+        active: boolean;
+        imageUrls: string[];
+        terms: string | null;
+        termsAr: string | null;
+        merchantId: string;
+        storeId: string | null;
+    }>;
+    remove(id: string, merchantId: string): Promise<{
+        message: string;
+    }>;
+    getNearbyOffers(latitude: number, longitude: number, radius?: number): Promise<unknown>;
+    getPopularOffers(limit?: number): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        title: string;
+        titleAr: string;
+        description: string | null;
+        descAr: string | null;
+        type: import("@prisma/client").$Enums.OfferType;
+        values: import("@prisma/client/runtime/library").JsonValue;
+        startsAt: Date;
+        endsAt: Date;
+        active: boolean;
+        imageUrls: string[];
+        terms: string | null;
+        termsAr: string | null;
+        merchantId: string;
+        storeId: string | null;
+    }[]>;
+}
+//# sourceMappingURL=offers.service.d.ts.map

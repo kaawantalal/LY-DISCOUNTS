@@ -8,12 +8,10 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a, _b;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserStatsDto = exports.UserResponseDto = exports.UpdateUserDto = exports.CreateUserDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
-const schema_1 = require("@ly-discounts/schema");
 class CreateUserDto {
     phoneE164;
     email;
@@ -54,11 +52,11 @@ __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'User role',
         example: 'USER',
-        enum: schema_1.UserRole,
+        enum: UserRole,
     }),
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsEnum)(schema_1.UserRole, { message: 'Invalid user role' }),
-    __metadata("design:type", typeof (_a = typeof schema_1.UserRole !== "undefined" && schema_1.UserRole) === "function" ? _a : Object)
+    (0, class_validator_1.IsEnum)(UserRole, { message: 'Invalid user role' }),
+    __metadata("design:type", String)
 ], CreateUserDto.prototype, "role", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
@@ -122,8 +120,8 @@ __decorate([
     __metadata("design:type", String)
 ], UserResponseDto.prototype, "locale", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'User role', enum: schema_1.UserRole }),
-    __metadata("design:type", typeof (_b = typeof schema_1.UserRole !== "undefined" && schema_1.UserRole) === "function" ? _b : Object)
+    (0, swagger_1.ApiProperty)({ description: 'User role', enum: UserRole }),
+    __metadata("design:type", String)
 ], UserResponseDto.prototype, "role", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Creation timestamp' }),

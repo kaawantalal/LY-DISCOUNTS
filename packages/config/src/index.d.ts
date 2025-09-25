@@ -36,12 +36,12 @@ declare const ConfigSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         url: string;
         indexPrefix: string;
-        username?: string | undefined;
         password?: string | undefined;
+        username?: string | undefined;
     }, {
         url: string;
-        username?: string | undefined;
         password?: string | undefined;
+        username?: string | undefined;
         indexPrefix?: string | undefined;
     }>;
     s3: z.ZodObject<{
@@ -84,12 +84,12 @@ declare const ConfigSchema: z.ZodObject<{
         privateKey: z.ZodString;
         clientEmail: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        privateKey: string;
         projectId: string;
+        privateKey: string;
         clientEmail: string;
     }, {
-        privateKey: string;
         projectId: string;
+        privateKey: string;
         clientEmail: string;
     }>;
     externalServices: z.ZodObject<{
@@ -127,8 +127,8 @@ declare const ConfigSchema: z.ZodObject<{
             apiKey: z.ZodString;
             host: z.ZodDefault<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            host: string;
             apiKey: string;
+            host: string;
         }, {
             apiKey: string;
             host?: string | undefined;
@@ -137,8 +137,8 @@ declare const ConfigSchema: z.ZodObject<{
             dsn: z.ZodString;
             environment: z.ZodDefault<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            dsn: string;
             environment: string;
+            dsn: string;
         }, {
             dsn: string;
             environment?: string | undefined;
@@ -157,12 +157,12 @@ declare const ConfigSchema: z.ZodObject<{
             fromNumber: string;
         };
         postHog: {
-            host: string;
             apiKey: string;
+            host: string;
         };
         sentry: {
-            dsn: string;
             environment: string;
+            dsn: string;
         };
     }, {
         mapbox: {
@@ -194,16 +194,16 @@ declare const ConfigSchema: z.ZodObject<{
         rateLimitWindowMs: z.ZodDefault<z.ZodNumber>;
         rateLimitMaxRequests: z.ZodDefault<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
-        port: number;
         host: string;
+        port: number;
         corsOrigins: string[];
         jwtSecret: string;
         rateLimitWindowMs: number;
         rateLimitMaxRequests: number;
     }, {
         jwtSecret: string;
-        port?: number | undefined;
         host?: string | undefined;
+        port?: number | undefined;
         corsOrigins?: string[] | undefined;
         rateLimitWindowMs?: number | undefined;
         rateLimitMaxRequests?: number | undefined;
@@ -239,8 +239,8 @@ declare const ConfigSchema: z.ZodObject<{
     openSearch: {
         url: string;
         indexPrefix: string;
-        username?: string | undefined;
         password?: string | undefined;
+        username?: string | undefined;
     };
     s3: {
         region: string;
@@ -256,8 +256,8 @@ declare const ConfigSchema: z.ZodObject<{
         clientSecret: string;
     };
     firebase: {
-        privateKey: string;
         projectId: string;
+        privateKey: string;
         clientEmail: string;
     };
     externalServices: {
@@ -274,17 +274,17 @@ declare const ConfigSchema: z.ZodObject<{
             fromNumber: string;
         };
         postHog: {
-            host: string;
             apiKey: string;
+            host: string;
         };
         sentry: {
-            dsn: string;
             environment: string;
+            dsn: string;
         };
     };
     api: {
-        port: number;
         host: string;
+        port: number;
         corsOrigins: string[];
         jwtSecret: string;
         rateLimitWindowMs: number;
@@ -310,8 +310,8 @@ declare const ConfigSchema: z.ZodObject<{
     };
     openSearch: {
         url: string;
-        username?: string | undefined;
         password?: string | undefined;
+        username?: string | undefined;
         indexPrefix?: string | undefined;
     };
     s3: {
@@ -328,8 +328,8 @@ declare const ConfigSchema: z.ZodObject<{
         clientSecret: string;
     };
     firebase: {
-        privateKey: string;
         projectId: string;
+        privateKey: string;
         clientEmail: string;
     };
     externalServices: {
@@ -356,8 +356,8 @@ declare const ConfigSchema: z.ZodObject<{
     };
     api: {
         jwtSecret: string;
-        port?: number | undefined;
         host?: string | undefined;
+        port?: number | undefined;
         corsOrigins?: string[] | undefined;
         rateLimitWindowMs?: number | undefined;
         rateLimitMaxRequests?: number | undefined;

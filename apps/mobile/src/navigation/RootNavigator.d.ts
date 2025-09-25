@@ -1,9 +1,10 @@
 import React from 'react';
 export type RootStackParamList = {
-    MainTabs: undefined;
+    AppTabs: undefined;
     OfferDetail: {
         offerId: string;
     };
+    Cart: undefined;
     Auth: undefined;
 };
 export type MainTabParamList = {

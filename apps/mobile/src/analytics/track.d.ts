@@ -28,9 +28,8 @@ export declare const EVENTS: {
     readonly OFFER_SAVE: "offer_save";
     readonly OFFER_UNSAVE: "offer_unsave";
     readonly OFFER_SHARE: "offer_share";
-    readonly OFFER_REDEEM_START: "redeem_start";
-    readonly OFFER_REDEEM_CONFIRM: "redeem_confirm";
-    readonly OFFER_REDEEM_CANCEL: "redeem_cancel";
+    readonly ADD_TO_CART: "add_to_cart";
+    readonly REMOVE_FROM_CART: "remove_from_cart";
     readonly SEARCH_QUERY: "search_query";
     readonly SEARCH_FILTER: "search_filter";
     readonly SEARCH_RESULT: "search_result";
@@ -40,6 +39,15 @@ export declare const EVENTS: {
     readonly PROFILE_EDIT: "profile_edit";
     readonly LANGUAGE_CHANGE: "language_change";
     readonly NOTIFICATION_TOGGLE: "notification_toggle";
+    readonly CATEGORY_ROOT_CHANGE: "category_root_change";
+    readonly CATEGORY_KIND_CHANGE: "category_kind_change";
+    readonly CATEGORY_SELECT: "category_select";
+    readonly CATEGORY_CLEAR: "category_clear";
+    readonly ORDER_CREATE: "order_create";
+    readonly ORDER_UPDATE: "order_update";
+    readonly PAYMENT_INITIATE: "payment_initiate";
+    readonly PAYMENT_SUCCESS: "payment_success";
+    readonly PAYMENT_FAILED: "payment_failed";
     readonly ERROR_NETWORK: "error_network";
     readonly ERROR_API: "error_api";
     readonly ERROR_CRASH: "error_crash";

@@ -15,7 +15,7 @@ const rtl_1 = require("../utils/rtl");
 const track_1 = require("../analytics/track");
 const { width } = react_native_1.Dimensions.get('window');
 const cardWidth = width - (tokens_1.spacing.md * 2);
-const OfferCard = ({ offer, onPress, onSave, onShare, style, }) => {
+const OfferCard = ({ offer, onPress, onSave, onShare, onAddToCart, style, }) => {
     const { isRTL, rtlStyle } = (0, rtl_1.useRTL)();
     const isSaved = false; // This would come from the store
     const handlePress = () => {
@@ -29,6 +29,10 @@ const OfferCard = ({ offer, onPress, onSave, onShare, style, }) => {
     const handleShare = () => {
         (0, track_1.track)(track_1.EVENTS.OFFER_SHARE, { offerId: offer.id });
         onShare?.(offer);
+    };
+    const handleAddToCart = () => {
+        (0, track_1.track)(track_1.EVENTS.ADD_TO_CART, { offerId: offer.id });
+        onAddToCart?.(offer);
     };
     return (<react_native_1.TouchableOpacity style={[styles.container, style]} onPress={handlePress} activeOpacity={0.9}>
       {/* Hero Image */}
@@ -84,6 +88,9 @@ const OfferCard = ({ offer, onPress, onSave, onShare, style, }) => {
             <react_native_1.TouchableOpacity style={styles.actionButton} onPress={handleShare} activeOpacity={0.7}>
               <MaterialCommunityIcons_1.default name="share-variant" size={20} color={tokens_1.colors.textMuted}/>
             </react_native_1.TouchableOpacity>
+            {offer.type === 'product' && (<react_native_1.TouchableOpacity style={[styles.actionButton, styles.cartButton]} onPress={handleAddToCart} activeOpacity={0.7}>
+                <MaterialCommunityIcons_1.default name="cart-plus" size={20} color={tokens_1.colors.primary}/>
+              </react_native_1.TouchableOpacity>)}
           </react_native_1.View>
         </react_native_1.View>
       </react_native_1.View>
@@ -168,6 +175,10 @@ const styles = react_native_1.StyleSheet.create({
     actionButton: {
         padding: tokens_1.spacing.xs,
         marginLeft: tokens_1.spacing.sm,
+    },
+    cartButton: {
+        backgroundColor: tokens_1.colors.primaryLight,
+        borderRadius: 6,
     },
 });
 //# sourceMappingURL=OfferCard.js.map

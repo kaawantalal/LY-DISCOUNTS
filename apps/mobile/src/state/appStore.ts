@@ -71,18 +71,95 @@ export interface CartState {
 
 export interface Order {
   id: string;
-  status: 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  userId: string;
+  merchantId: string;
+  status: 'PENDING' | 'PAID' | 'PREPARING' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
+  fulfillment: {
+    mode: 'delivery' | 'pickup' | 'in_store';
+    address?: any;
+    storeId?: string;
+  };
+  items: Array<{
+    offerId: string;
+    qty: number;
+    price: number;
+    total: number;
+    offer?: any;
+  }>;
+  subtotal: number;
+  tax: number;
   total: number;
-  items: CartItem[];
-  shippingAddress?: any;
-  paymentMethod: string;
+  currency: string;
   createdAt: string;
   updatedAt: string;
+  paidAt?: string;
+  cancelledAt?: string;
+  user?: any;
+  merchant?: any;
+  payments?: Payment[];
+  fulfillments?: Fulfillment[];
+}
+
+export interface Payment {
+  id: string;
+  orderId: string;
+  provider: 'STRIPE' | 'PAYPAL' | 'CASH';
+  providerId: string;
+  status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
+  amount: number;
+  currency: string;
+  metadata?: any;
+  createdAt: string;
+  updatedAt: string;
+  completedAt?: string;
+  failedAt?: string;
+}
+
+export interface Fulfillment {
+  id: string;
+  orderId: string;
+  provider: 'PRESTO' | 'MANUAL' | 'IN_STORE';
+  providerId?: string;
+  status: 'PENDING' | 'ACCEPTED' | 'PREPARING' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'FAILED' | 'CANCELLED';
+  trackingId?: string;
+  eta?: string;
+  metadata?: any;
+  createdAt: string;
+  updatedAt: string;
+  deliveredAt?: string;
+}
+
+export interface Redemption {
+  id: string;
+  offerId: string;
+  userId: string;
+  storeId?: string;
+  tokenId: string;
+  qrData: string;
+  code: string;
+  status: 'ISSUED' | 'USED' | 'REVOKED';
+  ttlExpiresAt: string;
+  issuedAt: string;
+  scannedAt?: string;
+  usedAt?: string;
+  deviceHash: string;
+  offer?: any;
+  user?: any;
+  store?: any;
 }
 
 export interface OrderState {
   currentOrder?: Order;
   orders: Order[];
+  loading: boolean;
+  error?: string;
+}
+
+export interface RedemptionState {
+  activeId?: string;
+  token?: string;
+  expiresAt?: number;
+  status: 'idle' | 'pending' | 'confirmed' | 'expired';
   loading: boolean;
   error?: string;
 }
@@ -103,6 +180,7 @@ export interface AppState {
   filters: Filters;
   cart: CartState;
   orders: OrderState;
+  redemption: RedemptionState;
   notifications: NotificationsState;
   net: NetworkState;
   taxonomy: Record<string, CategoryNode>;
@@ -132,10 +210,16 @@ export interface AppState {
     clearCart: () => Promise<void>;
     
     // Order actions
-    createOrder: (orderData: any) => Promise<string>;
+    createOrder: (items: Array<{offerId: string, qty: number}>, fulfillment: {mode: 'delivery'|'pickup'|'in_store', address?: any, storeId?: string}) => Promise<Order>;
+    startPayment: (orderId: string) => Promise<{paymentId: string, clientSecret: string, amount: number, currency: string}>;
+    pollOrder: (orderId: string) => Promise<void>;
     fetchOrder: (orderId: string) => Promise<void>;
     fetchOrders: () => Promise<void>;
-    initiatePayment: (orderId: string) => Promise<string>;
+    cancelOrder: (orderId: string, reason?: string) => Promise<void>;
+    
+    // Redemption actions
+    createRedemption: (offerId: string, storeId?: string) => Promise<{tokenId: string, qrData: string, code: string, expiresAt: string}>;
+    clearRedemption: () => void;
     
     // Network actions
     setOnline: (online: boolean) => void;
@@ -383,6 +467,14 @@ const initialState = {
     loading: false,
     error: undefined,
   },
+  redemption: {
+    activeId: undefined,
+    token: undefined,
+    expiresAt: undefined,
+    status: 'idle',
+    loading: false,
+    error: undefined,
+  },
   notifications: {
     unread: 3,
     items: [],
@@ -604,13 +696,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     },
     
     // Order actions
-    createOrder: async (orderData: any) => {
+    createOrder: async (items: Array<{offerId: string, qty: number}>, fulfillment: {mode: 'delivery'|'pickup'|'in_store', address?: any, storeId?: string}) => {
       set((state) => ({
         orders: { ...state.orders, loading: true, error: undefined },
       }));
       
       try {
-        const response = await api.createOrder(orderData);
+        const response = await api.createOrder({ items, fulfillment });
         set((state) => ({
           orders: {
             ...state.orders,
@@ -618,13 +710,63 @@ export const useAppStore = create<AppState>((set, get) => ({
             loading: false,
           },
         }));
-        return response.orderId;
+        return response;
       } catch (error) {
         set((state) => ({
           orders: {
             ...state.orders,
             loading: false,
             error: 'Failed to create order',
+          },
+        }));
+        throw error;
+      }
+    },
+
+    startPayment: async (orderId: string) => {
+      try {
+        const response = await api.createPaymentIntent({ orderId });
+        return response;
+      } catch (error) {
+        console.error('Failed to start payment:', error);
+        throw error;
+      }
+    },
+
+    pollOrder: async (orderId: string) => {
+      try {
+        const order = await api.getOrder(orderId);
+        set((state) => ({
+          orders: {
+            ...state.orders,
+            currentOrder: order,
+          },
+        }));
+      } catch (error) {
+        console.error('Failed to poll order:', error);
+      }
+    },
+
+    cancelOrder: async (orderId: string, reason?: string) => {
+      set((state) => ({
+        orders: { ...state.orders, loading: true, error: undefined },
+      }));
+      
+      try {
+        const response = await api.cancelOrder(orderId, { reason });
+        set((state) => ({
+          orders: {
+            ...state.orders,
+            currentOrder: response,
+            loading: false,
+          },
+        }));
+      } catch (error) {
+        set((state) => ({
+          orders: {
+            ...state.orders,
+            loading: false,
+            error: 'Failed to cancel order',
           },
         }));
         throw error;
@@ -701,6 +843,49 @@ export const useAppStore = create<AppState>((set, get) => ({
         console.warn('Failed to initiate payment:', error);
         throw error;
       }
+    },
+
+    // Redemption actions
+    createRedemption: async (offerId: string, storeId?: string) => {
+      set((state) => ({
+        redemption: { ...state.redemption, loading: true, error: undefined },
+      }));
+      
+      try {
+        const response = await api.createRedemption(offerId, { storeId });
+        set((state) => ({
+          redemption: {
+            ...state.redemption,
+            activeId: response.tokenId,
+            token: response.tokenId,
+            expiresAt: new Date(response.expiresAt).getTime(),
+            status: 'pending',
+            loading: false,
+          },
+        }));
+        return response;
+      } catch (error) {
+        set((state) => ({
+          redemption: {
+            ...state.redemption,
+            loading: false,
+            error: 'Failed to create redemption',
+          },
+        }));
+        throw error;
+      }
+    },
+
+    clearRedemption: () => {
+      set((state) => ({
+        redemption: {
+          ...state.redemption,
+          activeId: undefined,
+          token: undefined,
+          expiresAt: undefined,
+          status: 'idle',
+        },
+      }));
     },
     
     // Network actions

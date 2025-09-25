@@ -5,6 +5,7 @@ interface OfferCardProps {
     onPress?: (offer: Offer) => void;
     onSave?: (offer: Offer) => void;
     onShare?: (offer: Offer) => void;
+    onAddToCart?: (offer: Offer) => void;
     style?: any;
 }
 export declare const OfferCard: React.FC<OfferCardProps>;

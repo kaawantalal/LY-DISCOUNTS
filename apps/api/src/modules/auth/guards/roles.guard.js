@@ -14,12 +14,15 @@ exports.RolesGuard = void 0;
 const common_1 = require("@nestjs/common");
 const core_1 = require("@nestjs/core");
 const roles_decorator_1 = require("../decorators/roles.decorator");
+const prisma_service_1 = require("../../prisma/prisma.service");
 let RolesGuard = class RolesGuard {
     reflector;
-    constructor(reflector) {
+    prisma;
+    constructor(reflector, prisma) {
         this.reflector = reflector;
+        this.prisma = prisma;
     }
-    canActivate(context) {
+    async canActivate(context) {
         const requiredRoles = this.reflector.getAllAndOverride(roles_decorator_1.ROLES_KEY, [
             context.getHandler(),
             context.getClass(),
@@ -28,12 +31,39 @@ let RolesGuard = class RolesGuard {
             return true;
         }
         const { user } = context.switchToHttp().getRequest();
-        return requiredRoles.some((role) => user.role === role);
+        // Check user role
+        if (requiredRoles.includes(user.role)) {
+            return true;
+        }
+        // Check merchant roles
+        if (requiredRoles.some(role => role.startsWith('merchant_'))) {
+            const merchantUser = await this.prisma.merchantUser.findFirst({
+                where: { userId: user.id },
+                include: { merchant: true },
+            });
+            if (!merchantUser) {
+                throw new common_1.ForbiddenException('User is not associated with any merchant');
+            }
+            // Map merchant roles to required roles
+            const roleMapping = {
+                [MerchantUserRole.OWNER]: ['merchant_manager', 'merchant_cashier'],
+                [MerchantUserRole.MANAGER]: ['merchant_manager', 'merchant_cashier'],
+                [MerchantUserRole.STAFF]: ['merchant_cashier'],
+            };
+            const userMerchantRoles = roleMapping[merchantUser.role] || [];
+            if (requiredRoles.some(role => userMerchantRoles.includes(role))) {
+                // Add merchant context to request
+                context.switchToHttp().getRequest().merchant = merchantUser.merchant;
+                context.switchToHttp().getRequest().merchantUser = merchantUser;
+                return true;
+            }
+        }
+        throw new common_1.ForbiddenException('Insufficient permissions');
     }
 };
 exports.RolesGuard = RolesGuard;
 exports.RolesGuard = RolesGuard = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [typeof (_a = typeof core_1.Reflector !== "undefined" && core_1.Reflector) === "function" ? _a : Object])
+    __metadata("design:paramtypes", [typeof (_a = typeof core_1.Reflector !== "undefined" && core_1.Reflector) === "function" ? _a : Object, prisma_service_1.PrismaService])
 ], RolesGuard);
 //# sourceMappingURL=roles.guard.js.map

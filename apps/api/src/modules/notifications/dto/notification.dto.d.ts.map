@@ -1,0 +1,1 @@
+{"version":3,"file":"notification.dto.d.ts","sourceRoot":"","sources":["notification.dto.ts"],"names":[],"mappings":"AAEA,qBAAa,gBAAgB;IAE3B,KAAK,EAAE,MAAM,CAAC;CACf;AAED,qBAAa,2BAA2B;IAEtC,QAAQ,EAAE,MAAM,CAAC;IAGjB,SAAS,EAAE,MAAM,CAAC;IAMlB,MAAM,CAAC,EAAE,MAAM,CAAK;CACrB"}

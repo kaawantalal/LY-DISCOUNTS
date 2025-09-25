@@ -43,6 +43,7 @@ const react_native_maps_1 = __importStar(require("react-native-maps"));
 const MaterialCommunityIcons_1 = __importDefault(require("react-native-vector-icons/MaterialCommunityIcons"));
 // Components
 const OfferCard_1 = require("../../components/OfferCard");
+const FilterChip_1 = require("../../components/FilterChip");
 const Empty_1 = require("../../components/Empty");
 // State and Utils
 const appStore_1 = require("../../state/appStore");
@@ -133,6 +134,7 @@ const MapScreen = () => {
         return (<Empty_1.Empty title="Map unavailable" subtitle="Unable to load the map. Please check your connection." icon="map-outline"/>);
     }
     return (<react_native_1.View style={styles.container}>
+      <FilterChip_1.FilterChip style={styles.filterChip}/>
       {renderMap()}
       {renderOfferCarousel()}
       {selectedOffer && renderSelectedOffer()}
@@ -143,6 +145,13 @@ const styles = react_native_1.StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: tokens_1.colors.bgLight,
+    },
+    filterChip: {
+        position: 'absolute',
+        top: tokens_1.spacing.md,
+        left: tokens_1.spacing.md,
+        right: tokens_1.spacing.md,
+        zIndex: 1000,
     },
     mapContainer: {
         flex: 1,

@@ -12,6 +12,9 @@ import { OffersModule } from './modules/offers/offers.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { CartModule } from './modules/cart/cart.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { PaymentsModule } from './modules/payments/payments.module';
+import { FulfillmentModule } from './modules/fulfillment/fulfillment.module';
+import { RedemptionsModule } from './modules/redemptions/redemptions.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { SecurityModule } from './modules/security/security.module';
@@ -54,6 +57,9 @@ import { SupportModule } from './modules/support/support.module';
     CategoriesModule,
     CartModule,
     OrdersModule,
+    PaymentsModule,
+    FulfillmentModule,
+    RedemptionsModule,
     NotificationsModule,
     AnalyticsModule,
     SecurityModule,

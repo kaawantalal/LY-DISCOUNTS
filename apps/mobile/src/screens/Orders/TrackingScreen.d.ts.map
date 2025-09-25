@@ -1,0 +1,1 @@
+{"version":3,"file":"TrackingScreen.d.ts","sourceRoot":"","sources":["TrackingScreen.tsx"],"names":[],"mappings":"AAAA,OAAO,KAA8B,MAAM,OAAO,CAAC;AAanD,UAAU,mBAAmB;IAC3B,KAAK,EAAE;QACL,MAAM,EAAE;YACN,OAAO,EAAE,MAAM,CAAC;SACjB,CAAC;KACH,CAAC;IACF,UAAU,EAAE,GAAG,CAAC;CACjB;AAED,wBAAgB,cAAc,CAAC,EAAE,KAAK,EAAE,UAAU,EAAE,EAAE,mBAAmB,qBA4NxE"}

@@ -12,7 +12,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
-const schema_1 = require("@ly-discounts/schema");
 let UsersService = class UsersService {
     prisma;
     constructor(prisma) {
@@ -129,7 +128,7 @@ let UsersService = class UsersService {
     async promoteToMerchant(userId) {
         return this.prisma.user.update({
             where: { id: userId },
-            data: { role: schema_1.UserRole.MERCHANT },
+            data: { role: UserRole.MERCHANT },
             select: {
                 id: true,
                 phoneE164: true,

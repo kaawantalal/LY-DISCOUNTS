@@ -21,11 +21,11 @@ export declare class AuthService {
         refreshToken: string;
         expiresIn: number;
         user: {
-            id: any;
-            phoneE164: any;
-            email: any;
-            locale: any;
-            role: any;
+            id: string;
+            phoneE164: string;
+            email: string | null;
+            locale: string;
+            role: import("@prisma/client").$Enums.UserRole;
         };
     }>;
     refreshToken(refreshTokenDto: RefreshTokenDto): Promise<{
@@ -37,11 +37,11 @@ export declare class AuthService {
         message: string;
     }>;
     validateUser(userId: string): Promise<{
-        id: any;
-        phoneE164: any;
-        email: any;
-        locale: any;
-        role: any;
+        id: string;
+        phoneE164: string;
+        email: string | null;
+        locale: string;
+        role: import("@prisma/client").$Enums.UserRole;
     } | null>;
     private generateTokens;
 }

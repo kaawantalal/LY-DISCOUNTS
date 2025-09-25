@@ -19,6 +19,7 @@
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
     "moduleResolution": "node",
+    "typeRoots": ["../../node_modules/@types", "node_modules/@types"],
     "paths": {
       "@/*": ["src/*"],
       "@/config/*": ["src/config/*"],

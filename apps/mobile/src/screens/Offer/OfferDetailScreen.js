@@ -44,7 +44,6 @@ const native_1 = require("@react-navigation/native");
 // Components
 const DiscountBadge_1 = require("../../components/DiscountBadge");
 const TimerPill_1 = require("../../components/TimerPill");
-const RedeemSheet_1 = require("../../components/RedeemSheet");
 // State and Utils
 const appStore_1 = require("../../state/appStore");
 const tokens_1 = require("../../theme/tokens");
@@ -56,11 +55,11 @@ const OfferDetailScreen = () => {
     const route = (0, native_1.useRoute)();
     const { offerId } = route.params;
     const { isRTL, rtlStyle } = (0, rtl_1.useRTL)();
-    const { startRedeem } = (0, appStore_1.useAppActions)();
-    const redeem = (0, appStore_1.useRedeem)();
+    const { addToCart } = (0, appStore_1.useAppActions)();
+    const cart = (0, appStore_1.useCart)();
     const [offer, setOffer] = (0, react_1.useState)(client_1.mockOffer);
-    const [showRedeemSheet, setShowRedeemSheet] = (0, react_1.useState)(false);
-    const [selectedBranch, setSelectedBranch] = (0, react_1.useState)(0);
+    const [selectedVariant, setSelectedVariant] = (0, react_1.useState)();
+    const [quantity, setQuantity] = (0, react_1.useState)(1);
     const [showTerms, setShowTerms] = (0, react_1.useState)(false);
     const [headerOpacity] = (0, react_1.useState)(new react_native_1.Animated.Value(0));
     (0, react_1.useEffect)(() => {
@@ -74,12 +73,11 @@ const OfferDetailScreen = () => {
             useNativeDriver: true,
         }).start();
     }, [offerId, headerOpacity]);
-    const handleRedeem = async () => {
-        setShowRedeemSheet(true);
-        await startRedeem(offerId);
+    const handleAddToCart = async () => {
+        await addToCart(offerId, selectedVariant, quantity);
     };
-    const handleCloseRedeem = () => {
-        setShowRedeemSheet(false);
+    const handleQuantityChange = (newQuantity) => {
+        setQuantity(Math.max(1, newQuantity));
     };
     const branches = [
         { id: 'b1', name: 'Main Branch', address: 'Tripoli, Libya', distance: '1.2km' },
@@ -156,13 +154,24 @@ const OfferDetailScreen = () => {
 
       {/* CTA Button */}
       <react_native_1.View style={styles.ctaContainer}>
-        <react_native_1.TouchableOpacity style={styles.redeemButton} onPress={handleRedeem} activeOpacity={0.8}>
-          <react_native_1.Text style={styles.redeemButtonText}>Redeem Offer</react_native_1.Text>
-        </react_native_1.TouchableOpacity>
+        {offer.type === 'product' ? (<react_native_1.View style={styles.productActions}>
+            <react_native_1.View style={styles.quantitySelector}>
+              <react_native_1.TouchableOpacity style={styles.quantityButton} onPress={() => handleQuantityChange(quantity - 1)} activeOpacity={0.7}>
+                <MaterialCommunityIcons_1.default name="minus" size={20} color={tokens_1.colors.primary}/>
+              </react_native_1.TouchableOpacity>
+              <react_native_1.Text style={styles.quantityText}>{quantity}</react_native_1.Text>
+              <react_native_1.TouchableOpacity style={styles.quantityButton} onPress={() => handleQuantityChange(quantity + 1)} activeOpacity={0.7}>
+                <MaterialCommunityIcons_1.default name="plus" size={20} color={tokens_1.colors.primary}/>
+              </react_native_1.TouchableOpacity>
+            </react_native_1.View>
+            <react_native_1.TouchableOpacity style={styles.addToCartButton} onPress={handleAddToCart} activeOpacity={0.8}>
+              <MaterialCommunityIcons_1.default name="cart-plus" size={20} color={tokens_1.colors.white}/>
+              <react_native_1.Text style={styles.addToCartButtonText}>Add to Cart</react_native_1.Text>
+            </react_native_1.TouchableOpacity>
+          </react_native_1.View>) : (<react_native_1.TouchableOpacity style={styles.serviceButton} onPress={handleAddToCart} activeOpacity={0.8}>
+            <react_native_1.Text style={styles.serviceButtonText}>Book Service</react_native_1.Text>
+          </react_native_1.TouchableOpacity>)}
       </react_native_1.View>
-
-      {/* Redeem Sheet */}
-      <RedeemSheet_1.RedeemSheet visible={showRedeemSheet} onClose={handleCloseRedeem}/>
     </react_native_1.View>);
 };
 exports.OfferDetailScreen = OfferDetailScreen;
@@ -295,13 +304,56 @@ const styles = react_native_1.StyleSheet.create({
         borderTopWidth: 1,
         borderTopColor: tokens_1.colors.border,
     },
-    redeemButton: {
+    productActions: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: tokens_1.spacing.md,
+    },
+    quantitySelector: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: tokens_1.colors.bgLight,
+        borderRadius: tokens_1.radius,
+        padding: 4,
+    },
+    quantityButton: {
+        width: 32,
+        height: 32,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: tokens_1.colors.white,
+        borderRadius: 4,
+    },
+    quantityText: {
+        ...tokens_1.typography.h3,
+        color: tokens_1.colors.text,
+        fontWeight: '600',
+        marginHorizontal: tokens_1.spacing.md,
+        minWidth: 30,
+        textAlign: 'center',
+    },
+    addToCartButton: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: tokens_1.colors.primary,
+        paddingVertical: tokens_1.spacing.md,
+        borderRadius: tokens_1.radius,
+        gap: tokens_1.spacing.sm,
+    },
+    addToCartButtonText: {
+        ...tokens_1.typography.h3,
+        color: tokens_1.colors.white,
+        fontWeight: 'bold',
+    },
+    serviceButton: {
         backgroundColor: tokens_1.colors.primary,
         paddingVertical: tokens_1.spacing.md,
         borderRadius: tokens_1.radius,
         alignItems: 'center',
     },
-    redeemButtonText: {
+    serviceButtonText: {
         ...tokens_1.typography.h3,
         color: tokens_1.colors.white,
         fontWeight: 'bold',

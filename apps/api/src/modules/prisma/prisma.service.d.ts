@@ -8,8 +8,8 @@ export declare class PrismaService extends PrismaClient implements OnModuleInit,
     onModuleInit(): Promise<void>;
     onModuleDestroy(): Promise<void>;
     private enablePostGIS;
-    findNearbyStores(lat: number, lng: number, radiusKm: number): Promise<any>;
-    findOffersWithinGeoFence(lat: number, lng: number): Promise<any>;
+    findNearbyStores(lat: number, lng: number, radiusKm: number): Promise<unknown>;
+    findOffersWithinGeoFence(lat: number, lng: number): Promise<unknown>;
     createStoreWithGeometry(data: {
         merchantId: string;
         name: string;

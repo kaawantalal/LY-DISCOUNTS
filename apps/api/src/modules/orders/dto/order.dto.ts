@@ -1,18 +1,44 @@
-import { IsString, IsOptional, IsObject, IsNumber } from 'class-validator';
+import { IsString, IsOptional, IsObject, IsNumber, IsArray, ValidateNested, IsEnum } from 'class-validator';
+import { Type } from 'class-transformer';
 
-export class CreateOrderDto {
+export class OrderItemDto {
+  @IsString()
+  offerId: string;
+
+  @IsNumber()
+  qty: number;
+}
+
+export class FulfillmentDto {
+  @IsEnum(['delivery', 'pickup', 'in_store'])
+  mode: 'delivery' | 'pickup' | 'in_store';
+
   @IsOptional()
   @IsObject()
-  shippingAddress?: any;
+  address?: any;
 
+  @IsOptional()
+  @IsString()
+  storeId?: string;
+}
+
+export class CreateOrderDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  items: OrderItemDto[];
+
+  @ValidateNested()
+  @Type(() => FulfillmentDto)
+  fulfillment: FulfillmentDto;
+}
+
+export class CancelOrderDto {
   @IsString()
   @IsOptional()
-  paymentMethod?: string = 'tlink';
+  reason?: string;
 }
 
-export class InitiatePaymentDto {
-  @IsString()
-  orderId: string;
-}
+
 
 

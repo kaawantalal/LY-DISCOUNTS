@@ -7,11 +7,11 @@ export declare class JwtStrategy extends JwtStrategy_base {
     private authService;
     constructor(configService: ConfigService, authService: AuthService);
     validate(payload: any): Promise<{
-        id: any;
-        phoneE164: any;
-        email: any;
-        locale: any;
-        role: any;
+        id: string;
+        phoneE164: string;
+        email: string | null;
+        locale: string;
+        role: import("@prisma/client").$Enums.UserRole;
     }>;
 }
 export {};

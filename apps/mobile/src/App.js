@@ -46,6 +46,12 @@ const react_i18next_1 = require("react-i18next");
 const RootNavigator_1 = require("./navigation/RootNavigator");
 // State
 const appStore_1 = require("./state/appStore");
+// Services
+const NotificationService_1 = require("./services/NotificationService");
+const OfflineService_1 = require("./services/OfflineService");
+const BiometricService_1 = require("./services/BiometricService");
+// Components
+const OfflineBanner_1 = require("./components/OfflineBanner");
 // Utils
 const rtl_1 = require("./utils/rtl");
 const track_1 = require("./analytics/track");
@@ -321,6 +327,12 @@ const App = () => {
                 (0, rtl_1.setupRTL)(user.locale);
                 // Set i18n language
                 await i18next_1.default.changeLanguage(user.locale);
+                // Initialize services
+                await Promise.all([
+                    NotificationService_1.NotificationService.getInstance().initialize(),
+                    OfflineService_1.OfflineService.getInstance().initialize(),
+                    BiometricService_1.BiometricService.getInstance().initialize(),
+                ]);
                 // Track app open
                 (0, track_1.track)(track_1.EVENTS.APP_OPEN, { locale: user.locale });
                 // Set up network monitoring
@@ -343,6 +355,7 @@ const App = () => {
     return (<react_native_gesture_handler_1.GestureHandlerRootView style={{ flex: 1 }}>
       <react_native_safe_area_context_1.SafeAreaProvider>
         <react_native_1.StatusBar barStyle="dark-content" backgroundColor={tokens_1.colors.white} translucent={false}/>
+        <OfflineBanner_1.OfflineBanner />
         <RootNavigator_1.RootNavigator />
       </react_native_safe_area_context_1.SafeAreaProvider>
     </react_native_gesture_handler_1.GestureHandlerRootView>);

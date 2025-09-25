@@ -43,7 +43,7 @@ const MaterialCommunityIcons_1 = __importDefault(require("react-native-vector-ic
 const native_1 = require("@react-navigation/native");
 // Components
 const OfferCard_1 = require("../../components/OfferCard");
-const CategoryChip_1 = require("../../components/CategoryChip");
+const CartIcon_1 = require("../../components/Cart/CartIcon");
 const Empty_1 = require("../../components/Empty");
 const ErrorView_1 = require("../../components/ErrorView");
 const Skeletons_1 = require("../../components/Skeletons");
@@ -52,15 +52,15 @@ const appStore_1 = require("../../state/appStore");
 const tokens_1 = require("../../theme/tokens");
 const rtl_1 = require("../../utils/rtl");
 const track_1 = require("../../analytics/track");
-const client_1 = require("../../api/client");
 const { width } = react_native_1.Dimensions.get('window');
 const HomeScreen = () => {
     const navigation = (0, native_1.useNavigation)();
     const { isRTL, rtlStyle } = (0, rtl_1.useRTL)();
     const offers = (0, appStore_1.useOffers)();
     const user = (0, appStore_1.useUser)();
-    const { fetchHome, refreshOffers, setFilters } = (0, appStore_1.useAppActions)();
-    const [selectedCategory, setSelectedCategory] = (0, react_1.useState)();
+    const selection = (0, appStore_1.useSelection)();
+    const taxonomy = (0, appStore_1.useTaxonomy)();
+    const { fetchHome, refreshOffers, addToCart } = (0, appStore_1.useAppActions)();
     const [refreshing, setRefreshing] = (0, react_1.useState)(false);
     const [pullToRefreshAnim] = (0, react_1.useState)(new react_native_1.Animated.Value(0));
     const [tagRotation] = (0, react_1.useState)(new react_native_1.Animated.Value(0));
@@ -83,11 +83,8 @@ const HomeScreen = () => {
         const rotation = progress * 10;
         tagRotation.setValue(rotation);
     };
-    const handleCategorySelect = (categoryId) => {
-        const newCategory = selectedCategory === categoryId ? undefined : categoryId;
-        setSelectedCategory(newCategory);
-        setFilters({ category: newCategory });
-        (0, track_1.track)(track_1.EVENTS.SEARCH_FILTER, { category: newCategory });
+    const handleDrawerOpen = () => {
+        navigation.dispatch(native_1.DrawerActions.openDrawer());
     };
     const handleOfferPress = (offer) => {
         navigation.navigate('OfferDetail', { offerId: offer.id });
@@ -99,7 +96,14 @@ const HomeScreen = () => {
     const handleOfferShare = (offer) => {
         (0, track_1.track)(track_1.EVENTS.OFFER_SHARE, { offerId: offer.id });
     };
+    const handleAddToCart = async (offer) => {
+        await addToCart(offer.id);
+    };
     const renderHeader = () => (<react_native_1.View style={[styles.header, rtlStyle(styles.header)]}>
+      <react_native_1.TouchableOpacity style={styles.menuButton} onPress={handleDrawerOpen} activeOpacity={0.7}>
+        <MaterialCommunityIcons_1.default name="menu" size={24} color={tokens_1.colors.text}/>
+      </react_native_1.TouchableOpacity>
+      
       <react_native_1.View style={styles.locationContainer}>
         <MaterialCommunityIcons_1.default name="map-marker" size={16} color={tokens_1.colors.primary}/>
         <react_native_1.Text style={styles.locationText}>Tripoli, Libya</react_native_1.Text>
@@ -110,6 +114,8 @@ const HomeScreen = () => {
         <react_native_1.Text style={styles.searchButtonText}>Search offers...</react_native_1.Text>
       </react_native_1.TouchableOpacity>
       
+      <CartIcon_1.CartIcon style={styles.cartIcon}/>
+      
       <react_native_1.TouchableOpacity style={styles.notificationButton} activeOpacity={0.7}>
         <MaterialCommunityIcons_1.default name="bell-outline" size={24} color={tokens_1.colors.text}/>
         {user.notifications?.unread > 0 && (<react_native_1.View style={styles.notificationBadge}>
@@ -119,11 +125,19 @@ const HomeScreen = () => {
           </react_native_1.View>)}
       </react_native_1.TouchableOpacity>
     </react_native_1.View>);
-    const renderCategories = () => (<react_native_1.View style={styles.categoriesContainer}>
-      {offers.loading ? (<Skeletons_1.CategorySkeleton />) : (<react_native_1.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoriesScroll}>
-          {client_1.mockCategories.map((category) => (<CategoryChip_1.CategoryChip key={category.id} category={category} selected={selectedCategory === category.id} onPress={() => handleCategorySelect(category.id)}/>))}
-        </react_native_1.ScrollView>)}
-    </react_native_1.View>);
+    const getSelectedCategoryTitle = () => {
+        if (!selection.categoryId)
+            return null;
+        const node = taxonomy[selection.categoryId];
+        return node ? node.title : null;
+    };
+    const getSectionTitle = (baseTitle) => {
+        const categoryTitle = getSelectedCategoryTitle();
+        if (categoryTitle) {
+            return `${baseTitle} in ${categoryTitle}`;
+        }
+        return baseTitle;
+    };
     const renderSection = (title, offers, showAll) => (<react_native_1.View style={styles.section}>
       <react_native_1.View style={styles.sectionHeader}>
         <react_native_1.Text style={styles.sectionTitle}>{title}</react_native_1.Text>
@@ -133,7 +147,7 @@ const HomeScreen = () => {
       </react_native_1.View>
       
       {offers.length === 0 ? (<Empty_1.Empty title="No offers in this section" subtitle="Check back later for new deals" icon="tag-outline"/>) : (<react_native_1.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.offersScroll}>
-          {offers.map((offer) => (<OfferCard_1.OfferCard key={offer.id} offer={offer} onPress={handleOfferPress} onSave={handleOfferSave} onShare={handleOfferShare} style={styles.offerCard}/>))}
+          {offers.map((offer) => (<OfferCard_1.OfferCard key={offer.id} offer={offer} onPress={handleOfferPress} onSave={handleOfferSave} onShare={handleOfferShare} onAddToCart={handleAddToCart} style={styles.offerCard}/>))}
         </react_native_1.ScrollView>)}
     </react_native_1.View>);
     const renderContent = () => {
@@ -146,21 +160,43 @@ const HomeScreen = () => {
         if (offers.items.length === 0) {
             return (<Empty_1.Empty title="No offers available" subtitle="Try adjusting your filters or check back later" icon="tag-outline"/>);
         }
-        // Split offers into sections
-        const nearYou = offers.items.slice(0, 3);
-        const trending = offers.items.slice(3, 6);
-        const endingSoon = offers.items
-            .filter(offer => new Date(offer.endAt).getTime() - Date.now() < 24 * 60 * 60 * 1000)
-            .slice(0, 3);
-        return (<react_native_1.ScrollView style={styles.content} refreshControl={<react_native_1.RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={tokens_1.colors.primary}/>} onScroll={handlePullToRefresh} scrollEventThrottle={16}>
+        // Split offers into sections based on selection
+        const hasSelection = selection.categoryId || selection.kind;
+        if (hasSelection) {
+            // Show filtered sections
+            const featured = offers.items.slice(0, 3);
+            const topRated = offers.items
+                .filter(offer => offer.rating >= 4.0)
+                .slice(0, 3);
+            const expiringSoon = offers.items
+                .filter(offer => new Date(offer.endAt).getTime() - Date.now() < 24 * 60 * 60 * 1000)
+                .slice(0, 3);
+            const nearby = offers.items
+                .filter(offer => offer.distance <= 5)
+                .slice(0, 3);
+            return (<react_native_1.ScrollView style={styles.content} refreshControl={<react_native_1.RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={tokens_1.colors.primary}/>} onScroll={handlePullToRefresh} scrollEventThrottle={16}>
+          {renderSection(getSectionTitle('Featured'), featured, true)}
+          {renderSection(getSectionTitle('Top Rated'), topRated, true)}
+          {renderSection(getSectionTitle('Expiring Soon'), expiringSoon, true)}
+          {renderSection(getSectionTitle('Nearby'), nearby, true)}
+        </react_native_1.ScrollView>);
+        }
+        else {
+            // Show default sections
+            const nearYou = offers.items.slice(0, 3);
+            const trending = offers.items.slice(3, 6);
+            const endingSoon = offers.items
+                .filter(offer => new Date(offer.endAt).getTime() - Date.now() < 24 * 60 * 60 * 1000)
+                .slice(0, 3);
+            return (<react_native_1.ScrollView style={styles.content} refreshControl={<react_native_1.RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={tokens_1.colors.primary}/>} onScroll={handlePullToRefresh} scrollEventThrottle={16}>
         {renderSection('Near you', nearYou, true)}
         {renderSection('Trending', trending, true)}
         {renderSection('Ending soon', endingSoon, true)}
       </react_native_1.ScrollView>);
+        }
     };
     return (<react_native_1.View style={styles.container}>
       {renderHeader()}
-      {renderCategories()}
       {renderContent()}
     </react_native_1.View>);
 };
@@ -178,6 +214,10 @@ const styles = react_native_1.StyleSheet.create({
         backgroundColor: tokens_1.colors.white,
         borderBottomWidth: 1,
         borderBottomColor: tokens_1.colors.border,
+    },
+    menuButton: {
+        padding: tokens_1.spacing.xs,
+        marginRight: tokens_1.spacing.sm,
     },
     locationContainer: {
         flexDirection: 'row',
@@ -205,6 +245,9 @@ const styles = react_native_1.StyleSheet.create({
         color: tokens_1.colors.textMuted,
         marginLeft: tokens_1.spacing.sm,
     },
+    cartIcon: {
+        marginRight: tokens_1.spacing.sm,
+    },
     notificationButton: {
         position: 'relative',
         padding: tokens_1.spacing.xs,
@@ -224,15 +267,6 @@ const styles = react_native_1.StyleSheet.create({
         ...tokens_1.typography.small,
         color: tokens_1.colors.white,
         fontWeight: 'bold',
-    },
-    categoriesContainer: {
-        backgroundColor: tokens_1.colors.white,
-        paddingVertical: tokens_1.spacing.md,
-        borderBottomWidth: 1,
-        borderBottomColor: tokens_1.colors.border,
-    },
-    categoriesScroll: {
-        paddingHorizontal: tokens_1.spacing.md,
     },
     content: {
         flex: 1,

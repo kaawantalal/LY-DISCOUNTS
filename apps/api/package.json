@@ -26,7 +26,7 @@
     "@ly-discounts/schema": "workspace:*",
     "@ly-discounts/shared": "workspace:*",
     "@nestjs/bull": "^10.0.1",
-    "@nestjs/common": "^10.2.6",
+    "@nestjs/common": "^10.4.20",
     "@nestjs/config": "^3.1.1",
     "@nestjs/core": "^10.2.6",
     "@nestjs/jwt": "^10.1.1",

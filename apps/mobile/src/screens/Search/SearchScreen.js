@@ -44,6 +44,7 @@ const native_1 = require("@react-navigation/native");
 // Components
 const OfferCard_1 = require("../../components/OfferCard");
 const CategoryChip_1 = require("../../components/CategoryChip");
+const FilterChip_1 = require("../../components/FilterChip");
 const Empty_1 = require("../../components/Empty");
 const Skeletons_1 = require("../../components/Skeletons");
 // State and Utils
@@ -189,6 +190,7 @@ const SearchScreen = () => {
     </react_native_1.Modal>);
     return (<react_native_1.View style={styles.container}>
       {renderHeader()}
+      <FilterChip_1.FilterChip />
       {renderFilters()}
       {renderResults()}
       {renderFiltersModal()}

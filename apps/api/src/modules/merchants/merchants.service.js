@@ -12,7 +12,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MerchantsService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
-const schema_1 = require("@ly-discounts/schema");
 let MerchantsService = class MerchantsService {
     prisma;
     constructor(prisma) {
@@ -30,7 +29,7 @@ let MerchantsService = class MerchantsService {
         const merchant = await this.prisma.merchant.create({
             data: {
                 ...createMerchantDto,
-                status: schema_1.MerchantStatus.PENDING,
+                status: MerchantStatus.PENDING,
             },
         });
         // Add user as merchant owner
