@@ -1,1 +1,0 @@
-{"version":3,"file":"webhook-signature.guard.d.ts","sourceRoot":"","sources":["webhook-signature.guard.ts"],"names":[],"mappings":"AAAA,OAAO,EAAc,WAAW,EAAE,gBAAgB,EAAyB,MAAM,gBAAgB,CAAC;AAGlG,qBACa,qBAAsB,YAAW,WAAW;IACvD,WAAW,CAAC,OAAO,EAAE,gBAAgB,GAAG,OAAO;IAkB/C,OAAO,CAAC,gBAAgB;IASxB,OAAO,CAAC,eAAe;IAevB,OAAO,CAAC,qBAAqB;IAiB7B,OAAO,CAAC,qBAAqB;CAU9B"}

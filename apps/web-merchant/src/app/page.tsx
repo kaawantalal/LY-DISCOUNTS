@@ -5,7 +5,7 @@ import { OfferForm } from './components/OfferForm';
 import { OfferList } from './components/OfferList';
 import { MerchantDashboard } from './components/MerchantDashboard';
 
-interface Offer {
+export interface Offer {
   id: string;
   title: string;
   description: string;

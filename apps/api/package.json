@@ -22,9 +22,6 @@
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@ly-discounts/config": "workspace:*",
-    "@ly-discounts/schema": "workspace:*",
-    "@ly-discounts/shared": "workspace:*",
     "@nestjs/bull": "^10.0.1",
     "@nestjs/common": "^10.4.20",
     "@nestjs/config": "^3.1.1",

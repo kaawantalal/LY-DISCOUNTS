@@ -15,8 +15,6 @@
   "dependencies": {
     "@babel/helper-validator-identifier": "^7.27.1",
     "@expo/vector-icons": "^13.0.0",
-    "@ly-discounts/api-client": "workspace:*",
-    "@ly-discounts/shared": "workspace:*",
     "@react-native-community/netinfo": "^9.4.1",
     "@react-navigation/bottom-tabs": "^6.5.8",
     "@react-navigation/drawer": "^6.6.3",
