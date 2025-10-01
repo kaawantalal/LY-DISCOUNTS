@@ -10,8 +10,6 @@ import {
   Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useNavigation, DrawerActions } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 // Components
 import { OfferCard } from '../../components/OfferCard';
@@ -26,16 +24,11 @@ import { useOffers, useAppActions, useUser, useSelection, useTaxonomy } from '..
 import { colors, spacing, typography } from '../../theme/tokens';
 import { useRTL } from '../../utils/rtl';
 import { track, EVENTS } from '../../analytics/track';
-
-// Types
-import { HomeStackParamList } from '../../navigation/RootNavigator';
-
-type HomeScreenNavigationProp = NativeStackNavigationProp<HomeStackParamList, 'HomeMain'>;
+import { navigation } from '../../utils/navigation';
 
 const { width } = Dimensions.get('window');
 
 export const HomeScreen: React.FC = () => {
-  const navigation = useNavigation<HomeScreenNavigationProp>();
   const { isRTL, rtlStyle } = useRTL();
   
   const offers = useOffers();
@@ -73,11 +66,11 @@ export const HomeScreen: React.FC = () => {
   };
 
   const handleDrawerOpen = () => {
-    navigation.dispatch(DrawerActions.openDrawer());
+    // Side menu is handled by the SideMenu component
   };
 
   const handleOfferPress = (offer: any) => {
-    navigation.navigate('OfferDetail', { offerId: offer.id });
+    navigation.goToOffer(offer.id);
   };
 
   const handleOfferSave = (offer: any) => {
@@ -110,7 +103,7 @@ export const HomeScreen: React.FC = () => {
       
       <TouchableOpacity
         style={styles.searchButton}
-        onPress={() => navigation.navigate('Search' as any)}
+        onPress={() => navigation.goToSearch()}
         activeOpacity={0.7}
       >
         <Icon name="magnify" size={20} color={colors.textMuted} />

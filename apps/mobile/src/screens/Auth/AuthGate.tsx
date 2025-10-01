@@ -10,11 +10,15 @@ import {
 import LottieView from 'lottie-react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
+// Components
+import { LYDiscountsLogo } from '../../components/LYDiscountsLogo';
+
 // State and Utils
 import { useUser, useAppActions } from '../../state/appStore';
 import { colors, spacing, typography, radius } from '../../theme/tokens';
 import { useRTL } from '../../utils/rtl';
 import { track, EVENTS } from '../../analytics/track';
+import { navigation } from '../../utils/navigation';
 
 export const AuthGate: React.FC = () => {
   const { isRTL, rtlStyle } = useRTL();
@@ -54,6 +58,9 @@ export const AuthGate: React.FC = () => {
       });
       
       track(EVENTS.APP_OPEN, { method: isLogin ? 'login' : 'register' });
+      
+      // Navigate to main app
+      navigation.goToMainApp();
     } catch (error) {
       Alert.alert('Error', 'Authentication failed. Please try again.');
     } finally {
@@ -71,17 +78,12 @@ export const AuthGate: React.FC = () => {
       savedIds: [],
     });
     track(EVENTS.APP_OPEN, { method: 'skip' });
+    navigation.goToMainApp();
   };
 
   const renderLogo = () => (
     <View style={styles.logoContainer}>
-      <LottieView
-        source={require('../../assets/lottie/splash_tag.json')}
-        autoPlay
-        loop={false}
-        style={styles.logoAnimation}
-      />
-      <Text style={styles.logoText}>LY Discounts</Text>
+      <LYDiscountsLogo size="large" showText={true} />
       <Text style={styles.logoSubtext}>Find the best deals in Libya</Text>
     </View>
   );

@@ -157,8 +157,15 @@ export default function AdminDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-          <p className="mt-2 text-gray-600">Manage the LY Discounts platform</p>
+          <div className="flex items-center mb-4">
+            <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+              <span className="text-white font-bold text-lg">LY</span>
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">LY Discounts Admin</h1>
+              <p className="text-gray-600">Manage the LY Discounts platform</p>
+            </div>
+          </div>
         </div>
 
         {/* Navigation Tabs */}

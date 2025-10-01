@@ -12,6 +12,7 @@ import { DrawerContentScrollView, DrawerContentComponentProps } from '@react-nav
 
 // Components
 import { CategoryTree } from './CategoryTree';
+import { LYDiscountsLogo } from '../LYDiscountsLogo';
 
 // State and Utils
 import { useTaxonomy, useRoots, useSelection, useAppActions } from '../../state/appStore';
@@ -68,8 +69,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({ navigation }) => {
       {/* Header */}
       <View style={[styles.header, rtlStyle(styles.header)]}>
         <View style={styles.logoContainer}>
-          <Icon name="tag" size={32} color={colors.primary} />
-          <Text style={styles.logoText}>LY Discounts</Text>
+          <LYDiscountsLogo size="medium" showText={true} />
         </View>
         
         {/* B2C/B2B Toggle */}

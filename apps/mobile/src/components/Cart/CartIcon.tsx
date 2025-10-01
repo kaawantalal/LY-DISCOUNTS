@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useNavigation } from '@react-navigation/native';
 
 // State
 import { useCart } from '../../state/appStore';
 import { colors, spacing, typography } from '../../theme/tokens';
 import { useRTL } from '../../utils/rtl';
+import { navigation } from '../../utils/navigation';
 
 interface CartIconProps {
   onPress?: () => void;
@@ -14,7 +14,6 @@ interface CartIconProps {
 }
 
 export const CartIcon: React.FC<CartIconProps> = ({ onPress, style }) => {
-  const navigation = useNavigation();
   const { isRTL, rtlStyle } = useRTL();
   const cart = useCart();
 
@@ -23,7 +22,7 @@ export const CartIcon: React.FC<CartIconProps> = ({ onPress, style }) => {
       onPress();
     } else {
       // Navigate to cart screen
-      navigation.navigate('Cart' as any);
+      navigation.goToCart();
     }
   };
 

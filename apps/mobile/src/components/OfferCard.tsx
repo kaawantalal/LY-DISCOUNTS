@@ -12,9 +12,10 @@ import { colors, radius, spacing, typography, elevation } from '../theme/tokens'
 import { DiscountBadge } from './DiscountBadge';
 import { TimerPill } from './TimerPill';
 import { formatDistance } from '../utils/time';
-import { Offer } from '../state/appStore';
+import { Offer, useUser, useAppActions } from '../state/appStore';
 import { useRTL } from '../utils/rtl';
 import { track, EVENTS } from '../analytics/track';
+import { navigation } from '../utils/navigation';
 
 interface OfferCardProps {
   offer: Offer;
@@ -37,26 +38,40 @@ export const OfferCard: React.FC<OfferCardProps> = ({
   style,
 }) => {
   const { isRTL, rtlStyle } = useRTL();
-  const isSaved = false; // This would come from the store
+  const user = useUser();
+  const { toggleSaved, addToCart } = useAppActions();
+  const isSaved = user.savedIds.includes(offer.id);
 
   const handlePress = () => {
     track(EVENTS.OFFER_VIEW, { offerId: offer.id });
-    onPress?.(offer);
+    if (onPress) {
+      onPress(offer);
+    } else {
+      navigation.goToOffer(offer.id);
+    }
   };
 
   const handleSave = () => {
     track(EVENTS.OFFER_SAVE, { offerId: offer.id });
-    onSave?.(offer);
+    toggleSaved(offer.id);
+    if (onSave) {
+      onSave(offer);
+    }
   };
 
   const handleShare = () => {
     track(EVENTS.OFFER_SHARE, { offerId: offer.id });
-    onShare?.(offer);
+    if (onShare) {
+      onShare(offer);
+    }
   };
 
   const handleAddToCart = () => {
     track(EVENTS.ADD_TO_CART, { offerId: offer.id });
-    onAddToCart?.(offer);
+    addToCart(offer.id);
+    if (onAddToCart) {
+      onAddToCart(offer);
+    }
   };
 
   return (

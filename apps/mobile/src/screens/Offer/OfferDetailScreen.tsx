@@ -10,7 +10,6 @@ import {
   Animated,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useRoute, RouteProp } from '@react-navigation/native';
 
 // Components
 import { DiscountBadge } from '../../components/DiscountBadge';
@@ -23,16 +22,13 @@ import { useRTL } from '../../utils/rtl';
 import { track, EVENTS } from '../../analytics/track';
 import { mockOffer } from '../../api/client';
 
-// Types
-import { RootStackParamList } from '../../navigation/RootNavigator';
-
-type OfferDetailRouteProp = RouteProp<RootStackParamList, 'OfferDetail'>;
-
 const { width } = Dimensions.get('window');
 
-export const OfferDetailScreen: React.FC = () => {
-  const route = useRoute<OfferDetailRouteProp>();
-  const { offerId } = route.params;
+interface OfferDetailScreenProps {
+  offerId: string;
+}
+
+export const OfferDetailScreen: React.FC<OfferDetailScreenProps> = ({ offerId }) => {
   const { isRTL, rtlStyle } = useRTL();
   
   const { addToCart } = useAppActions();
