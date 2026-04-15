@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+!apps/web-preview/dist
+!apps/web-preview/dist/**
+**/coverage
+.git
+.cursor
+terminals
+agent-transcripts
+*.log
