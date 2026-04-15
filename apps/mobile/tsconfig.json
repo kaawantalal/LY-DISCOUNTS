@@ -7,10 +7,7 @@
       "DOM"
     ],
     "module": "ESNext",
-    "moduleResolution": "node",
-    "types": [
-      "react-native"
-    ],
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "jsx": "react-jsx",
@@ -23,9 +20,7 @@
     "noEmit": true
   },
   "include": [
-    "src/**/*",
-    "App.tsx",
-    "App.js",
+    "app/**/*",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],

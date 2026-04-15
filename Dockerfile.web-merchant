@@ -1,0 +1,15 @@
+FROM node:20-alpine
+
+RUN corepack enable
+
+WORKDIR /workspace
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.json ./
+COPY apps/web-merchant ./apps/web-merchant
+
+RUN pnpm install --filter @ly-discounts/web-merchant... --frozen-lockfile
+RUN pnpm --filter @ly-discounts/web-merchant build
+
+EXPOSE 3003
+
+CMD ["pnpm", "--filter", "@ly-discounts/web-merchant", "start", "--", "-H", "0.0.0.0", "-p", "3003"]

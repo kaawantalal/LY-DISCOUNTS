@@ -1,0 +1,15 @@
+FROM node:20-alpine
+
+RUN corepack enable
+
+WORKDIR /workspace
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.json ./
+COPY apps/web-admin ./apps/web-admin
+
+RUN pnpm install --filter @ly-discounts/web-admin... --frozen-lockfile
+RUN pnpm --filter @ly-discounts/web-admin build
+
+EXPOSE 3002
+
+CMD ["pnpm", "--filter", "@ly-discounts/web-admin", "start", "--", "-H", "0.0.0.0", "-p", "3002"]
