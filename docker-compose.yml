@@ -25,5 +25,48 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: ly_discounts_api
+    ports: ["3001:3001"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile.web-admin
+    container_name: ly_discounts_web_admin
+    ports: ["3002:3002"]
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://api:3001
+    depends_on:
+      - api
+
+  web-merchant:
+    build:
+      context: .
+      dockerfile: Dockerfile.web-merchant
+    container_name: ly_discounts_web_merchant
+    ports: ["3003:3003"]
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://api:3001
+    depends_on:
+      - api
+
+  web-user:
+    build:
+      context: .
+      dockerfile: Dockerfile.web-user
+    container_name: ly_discounts_web_user
+    ports: ["3004:80"]
+    depends_on:
+      - api
 volumes:
   db_data:
